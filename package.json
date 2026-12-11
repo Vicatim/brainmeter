@@ -20,6 +20,7 @@
     "obsidian": "cd packages/obsidian && bun run build",
     "mcp": "bun --env-file=/dev/null packages/mcp/src/main.ts",
     "desktop": "cd packages/desktop && bun run build",
-    "desktop:dev": "cd packages/desktop && bun run dev"
+    "desktop:dev": "cd packages/desktop && bun run dev",
+    "site": "bun site/build.ts"
   }
 }

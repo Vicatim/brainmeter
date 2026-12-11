@@ -7,7 +7,7 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 Desktop app, Obsidian support and release builds.
 
 ### Desktop app (`packages/desktop`)
-- Tauri 2 app for macOS: the server runs as a compiled sidecar (`bun build --compile`) on a free port bound to `127.0.0.1`; a loading page waits for `/api/health`.
+- Tauri 2 app for macOS: the server runs as a compiled sidecar (`bun build --compile`) on port 8787 (a free port if that is taken), bound to `127.0.0.1`; a loading page waits for `/api/health`.
 - Data in the app data folder, server log in the app log folder; the server stops with the app (also on a crash, through a stdin pipe).
 - Extended `PATH` so Claude Code and Ollama are found when the app is started from Finder.
 
@@ -21,6 +21,7 @@ Desktop app, Obsidian support and release builds.
 
 ### Releases
 - GitHub Actions: CI (unit, types, end-to-end, plugin build) and a release workflow that builds the macOS app for Apple silicon and Intel (`.app.zip`, `.dmg`) and the Obsidian plugin, then drafts a GitHub release with checksums.
+- Documentation site (`site/`, GitHub Pages): getting started, models, desktop app, Obsidian, MCP, how it works.
 - `scripts/version.ts` sets one version in every package, the Tauri app, the plugin manifest and the README; `scripts/release-notes.ts` prints a CHANGELOG section.
 
 ### Server

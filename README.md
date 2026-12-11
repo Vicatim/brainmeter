@@ -4,6 +4,8 @@
 
 Ask questions to your own Markdown notes with a local or online model, and see what every answer costs in tokens.
 
+Documentation: [vicatim.github.io/brainmeter](https://vicatim.github.io/brainmeter/) (source in `site/`, `bun run site` builds it).
+
 ![Demo: ask, switch to raw, compare](docs/demo.gif)
 
 Most "chat with your notes" tools hide what they send to the model. This one shows it: every answer lists its sources, the input and output tokens the model reported, and how much smaller the prompt was than the naive "paste everything" approach.
@@ -59,7 +61,7 @@ Without any model setup the server still starts: search uses an offline hashing 
 
 ### Desktop app (macOS)
 
-`packages/desktop` wraps the same server and UI in a [Tauri 2](https://tauri.app) window. The server is compiled into a single binary (`bun build --compile`) and started as a sidecar on a free local port, bound to `127.0.0.1`. Index, settings and translations live in the app's data folder (`~/Library/Application Support/dev.brainmeter.app`), the server log in `~/Library/Logs/dev.brainmeter.app/server.log`. Closing the app stops the server.
+`packages/desktop` wraps the same server and UI in a [Tauri 2](https://tauri.app) window. The server is compiled into a single binary (`bun build --compile`) and started as a sidecar on port 8787 (another free port if that is taken), bound to `127.0.0.1`. Index, settings and translations live in the app's data folder (`~/Library/Application Support/dev.brainmeter.app`), the server log in `~/Library/Logs/dev.brainmeter.app/server.log`. Closing the app stops the server.
 
 ```bash
 bun run desktop       # needs Rust; builds packages/desktop/src-tauri/target/release/bundle/macos/brainmeter.app

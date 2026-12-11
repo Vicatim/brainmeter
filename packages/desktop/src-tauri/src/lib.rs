@@ -19,7 +19,17 @@ const START_TIMEOUT: Duration = Duration::from_secs(180);
 
 struct Server(Mutex<Option<Child>>);
 
+/// The usual brainmeter port when it is free (the Obsidian plugin and MCP setups expect it),
+/// otherwise any free port.
+const PREFERRED_PORT: u16 = 8787;
+
 fn free_port() -> std::io::Result<u16> {
+    if let Ok(l) = TcpListener::bind(("127.0.0.1", PREFERRED_PORT)) {
+        drop(l);
+        if !healthy(PREFERRED_PORT) {
+            return Ok(PREFERRED_PORT);
+        }
+    }
     Ok(TcpListener::bind("127.0.0.1:0")?.local_addr()?.port())
 }
 

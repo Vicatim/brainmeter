@@ -1,0 +1,60 @@
+<main>
+  <section class="hero">
+    <div class="hero-text">
+      <h1>Ask your notes.<br>See every token.</h1>
+      <p class="lead">brainmeter answers questions from your Markdown notes with a local or online model, and shows what each answer cost: the sources, the tokens the model reported, and how much smaller the prompt was than pasting everything.</p>
+      <div class="actions">
+        <a class="btn primary" href="{{repo}}/releases/latest">Download for macOS</a>
+        <a class="btn" href="getting-started.html">Get started</a>
+      </div>
+      <p class="small">Version {{version}} · open source (MIT) · runs on your computer</p>
+    </div>
+    <figure class="hero-media"><img src="assets/demo.gif" alt="Asking a question, switching between raw and compact context, and the compare page" width="900" height="540"></figure>
+  </section>
+
+  <section class="numbers" aria-label="Measured on a vault of 543 notes">
+    <div><strong>99.9%</strong><span>smaller prompts than sending the whole vault</span></div>
+    <div><strong>6–10%</strong><span>fewer input tokens from the compact format, same answers</span></div>
+    <div><strong>4</strong><span>model connections: Ollama, Claude Code, Anthropic, OpenAI-compatible</span></div>
+  </section>
+
+  <section class="features">
+    <article>
+      <h2>Token accounting per answer</h2>
+      <p>Input and output tokens as reported by the model, the same prompt raw vs. compact, and the comparison with the whole collection. A compare page shows any note raw, compact and as a summary.</p>
+    </article>
+    <article>
+      <h2>Selection first, then a compact format</h2>
+      <p>Summaries pick the relevant notes, then the best sections are ranked. Only those go to the model, with Markdown noise removed. <a href="how-it-works.html">How it works</a></p>
+    </article>
+    <article>
+      <h2>Local or online</h2>
+      <p>Free and offline with Ollama, your Claude Code subscription without an API key, or the Anthropic and OpenAI-compatible APIs. <a href="models.html">Models</a></p>
+    </article>
+    <article>
+      <h2>Made for Obsidian vaults</h2>
+      <p>Wiki links, embeds and callouts are understood, sources open the note in Obsidian, and a plugin brings the chat into the sidebar. <a href="obsidian.html">Obsidian</a></p>
+    </article>
+    <article>
+      <h2>Desktop app</h2>
+      <p>One app for macOS: the server runs inside it, bound to your computer only, and stops when you quit. <a href="desktop.html">Desktop app</a></p>
+    </article>
+    <article>
+      <h2>For coding agents</h2>
+      <p>A read-only MCP server lets Claude Code and other agents search your notes, with a token line under every result. <a href="mcp.html">MCP server</a></p>
+    </article>
+  </section>
+
+  <section class="shots">
+    <figure><img src="assets/chat.png" alt="Chat with sources and token usage" loading="lazy"><figcaption>Sources and token usage under every answer</figcaption></figure>
+    <figure><img src="assets/compare.png" alt="A note raw, compact and as a summary" loading="lazy"><figcaption>Raw vs. compact vs. summary</figcaption></figure>
+    <figure><img src="assets/inbox.png" alt="Inbox with a suggested folder, title and tags" loading="lazy"><figcaption>Inbox: suggested, previewed, never overwritten</figcaption></figure>
+    <figure><img src="assets/chat-de.png" alt="German interface answering from English notes" loading="lazy"><figcaption>English, German, Turkish, or any language on demand</figcaption></figure>
+  </section>
+
+  <section class="honest">
+    <h2>The honest part</h2>
+    <p>Most of the saving comes from <em>selection</em>: sending a few sections instead of everything. The compact format adds 6 to 10% on top. brainmeter shows both numbers, with the method, so you can check them on your own notes.</p>
+    <a class="btn" href="how-it-works.html#results">See the measurements</a>
+  </section>
+</main>

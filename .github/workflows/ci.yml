@@ -24,3 +24,4 @@ jobs:
           cd packages/web && bunx playwright install --with-deps chromium
           cd ../.. && PW_CHANNEL="" bun run e2e
       - run: bun run obsidian
+      - run: bun run site
