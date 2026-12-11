@@ -7,7 +7,7 @@
     "packages/*"
   ],
   "scripts": {
-    "test": "bun --env-file=/dev/null test packages/converter packages/server packages/mcp",
+    "test": "bun --env-file=/dev/null test packages/converter packages/server packages/mcp packages/obsidian",
     "brain": "bun packages/converter/src/cli.ts",
     "start": "bun run build:web && bun packages/server/src/main.ts",
     "server": "bun --watch packages/server/src/main.ts",
@@ -15,8 +15,9 @@
     "build:web": "cd packages/web && bunx --bun vite build",
     "bench": "bun packages/server/src/bench.ts",
     "e2e": "cd packages/web && bunx playwright test",
-    "typecheck": "cd packages/converter && ../server/node_modules/.bin/tsc --noEmit -p . && cd ../server && ./node_modules/.bin/tsc --noEmit -p . && cd ../web && ../server/node_modules/.bin/tsc --noEmit -p . && cd ../mcp && ../server/node_modules/.bin/tsc --noEmit -p .",
+    "typecheck": "cd packages/converter && ../server/node_modules/.bin/tsc --noEmit -p . && cd ../server && ./node_modules/.bin/tsc --noEmit -p . && cd ../web && ../server/node_modules/.bin/tsc --noEmit -p . && cd ../mcp && ../server/node_modules/.bin/tsc --noEmit -p . && cd ../obsidian && ../server/node_modules/.bin/tsc --noEmit -p .",
     "eval": "bun --env-file=/dev/null packages/server/src/bench.ts --notes examples/notes --questions examples/eval.json",
+    "obsidian": "cd packages/obsidian && bun run build",
     "mcp": "bun --env-file=/dev/null packages/mcp/src/main.ts",
     "desktop": "cd packages/desktop && bun run build",
     "desktop:dev": "cd packages/desktop && bun run dev"

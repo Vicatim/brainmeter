@@ -106,6 +106,13 @@ describe("http api", () => {
     expect(s.tokens.compact).toBeLessThan(s.tokens.fullVault);
   });
 
+  test("CORS only for Obsidian", async () => {
+    const pre = await app.request("/api/chat", { method: "OPTIONS", headers: { origin: "app://obsidian.md", "access-control-request-method": "POST", "access-control-request-headers": "content-type" } });
+    expect(pre.headers.get("access-control-allow-origin")).toBe("app://obsidian.md");
+    const other = await app.request("/api/health", { headers: { origin: "https://example.com" } });
+    expect(other.headers.get("access-control-allow-origin")).toBeNull();
+  });
+
   test("chat streams text, sources and usage as a UI message stream", async () => {
     const res = await app.request("/api/chat", {
       method: "POST", headers: { "content-type": "application/json" },

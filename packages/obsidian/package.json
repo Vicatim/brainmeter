@@ -1,0 +1,14 @@
+{
+  "name": "@brainmeter/obsidian",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bun scripts/build.ts"
+  },
+  "devDependencies": {
+    "@brainmeter/server": "workspace:*",
+    "@types/bun": "^1.4.5",
+    "obsidian": "^1.16.0"
+  }
+}

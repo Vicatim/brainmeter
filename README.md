@@ -68,6 +68,19 @@ bun run desktop:dev   # same, as a debug build in a window
 
 The app adds the usual install folders (`/opt/homebrew/bin`, `/usr/local/bin`, `~/.local/bin`, `~/.bun/bin`) to its `PATH`, so it finds `claude` and `ollama` even though apps started from Finder have no shell `PATH`. The build is not signed yet; on first start use right click → Open.
 
+### Obsidian
+
+brainmeter reads Obsidian vaults as they are: wiki links (`[[Note#Heading|alias]]`), embeds, callouts, `%%comments%%`, highlights, block ids, `aliases` and inline `#tags` are turned into plain text for the compact format. When a folder lies in a vault (it or a parent has `.obsidian/`), every source links to `obsidian://open`, so a click opens the note in Obsidian.
+
+`packages/obsidian` is an Obsidian plugin (desktop) that asks the running brainmeter server from a sidebar:
+
+```bash
+bun run obsidian      # builds packages/obsidian/dist/{main.js,manifest.json,styles.css}
+mkdir -p "<vault>/.obsidian/plugins/brainmeter" && cp packages/obsidian/dist/* "<vault>/.obsidian/plugins/brainmeter/"
+```
+
+Enable it under Settings → Community plugins, start the server (desktop app or `bun run start`), then run "brainmeter: Add this vault to brainmeter" once. The chat shows sources (click opens the note) and a token line per answer; "Ask about the selection" sends the selected text as a question. The server accepts cross-origin requests only from Obsidian (`app://obsidian.md`).
+
 ### Model connections
 
 | Connection | Set in `.env` | Notes |
@@ -139,6 +152,7 @@ question ──► summaries pick notes ──► best sections ──► prompt
 | `packages/server` | Hono API, SQLite index, vector search in plain TypeScript, retrieval, chat endpoint, providers (Vercel AI SDK + `claude -p` adapter), benchmark |
 | `packages/web` | React + Vite, [assistant-ui](https://www.assistant-ui.com) chat, shadcn/ui-style components, Tailwind |
 | `packages/mcp` | MCP server (stdio) with `search_notes`, `get_note`, `list_notes`, `token_stats` |
+| `packages/obsidian` | Obsidian plugin: sidebar chat with sources and token line, "add this vault", ask about the selection |
 | `packages/desktop` | Tauri 2 desktop app: the compiled server as a sidecar, a loading page, app icon |
 
 Token counts in the UI are estimates with the o200k tokenizer except where marked "reported by the model". Claude uses a different tokenizer, so ratios are comparable but absolute numbers are not.

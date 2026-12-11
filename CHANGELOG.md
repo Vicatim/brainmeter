@@ -14,6 +14,8 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 - Summaries list `aliases` and fall back to inline `#tags`.
 - Folders inside an Obsidian vault (the folder or a parent has `.obsidian/`) are detected; sources link to `obsidian://open`, the settings show the vault.
 - The desktop app hands `obsidian://` and web links to the system instead of navigating away.
+- Obsidian plugin (`packages/obsidian`, desktop): chat in the sidebar against the local server, sources open the note, token line per answer, commands "Add this vault to brainmeter" and "Ask about the selection".
+- Server sends CORS headers for the Obsidian app origin only.
 
 ### Server
 - `HOST`, `BRAIN_INDEX_IN_BACKGROUND` and `BRAIN_EXIT_WITH_STDIN` for embedding the server in other apps; `SIGTERM` closes the index cleanly.

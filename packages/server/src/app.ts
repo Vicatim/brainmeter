@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { cors } from "hono/cors";
 import { createUIMessageStream, createUIMessageStreamResponse } from "ai";
 import { countTokens } from "@brainmeter/converter";
 import type { Store } from "./store";
@@ -25,6 +26,8 @@ export function systemPromptFor(lang?: string): string {
 }
 
 interface UIPart { type: string; text?: string }
+export const OBSIDIAN_ORIGINS = ["app://obsidian.md"];
+
 interface UIMsg { role: "user" | "assistant" | "system"; parts?: UIPart[]; content?: string }
 
 /** Text of a UI message (assistant-ui / AI SDK format) or a plain {role, content}. */
@@ -36,6 +39,8 @@ export function messageText(m: UIMsg): string {
 export function createApp(deps: AppDeps) {
   const { store, embedder, providers, library } = deps;
   const app = new Hono();
+  // The Obsidian plugin runs in Obsidian's renderer (origin app://obsidian.md); only that origin gets CORS.
+  app.use("/api/*", cors({ origin: OBSIDIAN_ORIGINS, allowHeaders: ["content-type"], allowMethods: ["GET", "POST", "PUT"] }));
   const opts = () => ({ k: library.settings.topK, notes: library.settings.topNotes });
 
   app.onError((e, c) => {

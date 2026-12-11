@@ -1,0 +1,9 @@
+{
+  "id": "brainmeter",
+  "name": "brainmeter",
+  "version": "0.1.0",
+  "minAppVersion": "1.5.0",
+  "description": "Ask your notes through a local brainmeter server and see the tokens of every answer.",
+  "author": "brainmeter contributors",
+  "isDesktopOnly": true
+}
