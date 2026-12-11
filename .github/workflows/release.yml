@@ -1,0 +1,101 @@
+# On a version tag (v0.2.0, …): builds the macOS app for Apple silicon and Intel and the
+# Obsidian plugin, and creates a DRAFT GitHub release with the CHANGELOG section as notes.
+# A maintainer reviews the draft and publishes it.
+#
+# The app is not signed yet. Signing and notarization need an Apple Developer ID; add the
+# secrets APPLE_CERTIFICATE, APPLE_CERTIFICATE_PASSWORD, APPLE_SIGNING_IDENTITY, APPLE_ID,
+# APPLE_PASSWORD and APPLE_TEAM_ID and pass them as env to the Tauri build step.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: aarch64-apple-darwin
+            bun: bun-darwin-arm64
+            arch: arm64
+          - target: x86_64-apple-darwin
+            bun: bun-darwin-x64
+            arch: x64
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.3
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: packages/desktop/src-tauri
+      - run: bun install --frozen-lockfile
+      - name: Sidecar and resources
+        run: bun packages/desktop/scripts/prepare.ts
+        env:
+          TARGET_TRIPLE: ${{ matrix.target }}
+          BUN_TARGET: ${{ matrix.bun }}
+      - name: Build app and dmg
+        working-directory: packages/desktop/src-tauri
+        run: bunx @tauri-apps/cli@^2 build --target ${{ matrix.target }} --bundles app,dmg
+      - name: Collect
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          OUT=packages/desktop/src-tauri/target/${{ matrix.target }}/release/bundle
+          mkdir -p release
+          ditto -c -k --keepParent "$OUT/macos/brainmeter.app" "release/brainmeter-${VERSION}-macos-${{ matrix.arch }}.app.zip"
+          cp "$OUT"/dmg/*.dmg "release/brainmeter-${VERSION}-macos-${{ matrix.arch }}.dmg"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.arch }}
+          path: release/*
+
+  obsidian:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.3
+      - run: bun install --frozen-lockfile
+      - run: bun run obsidian
+      - name: Collect
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          mkdir -p release
+          cp packages/obsidian/dist/main.js packages/obsidian/dist/manifest.json packages/obsidian/dist/styles.css release/
+          (cd packages/obsidian/dist && zip -j "../../../release/brainmeter-obsidian-${VERSION}.zip" main.js manifest.json styles.css)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: obsidian
+          path: release/*
+
+  release:
+    needs: [desktop, obsidian]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.3
+      - uses: actions/download-artifact@v4
+        with:
+          path: release
+          merge-multiple: true
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          bun scripts/release-notes.ts "$VERSION" --out notes.md
+          (cd release && shasum -a 256 * > SHA256SUMS.txt)
+          gh release create "$GITHUB_REF_NAME" release/* --draft --title "brainmeter $VERSION" --notes-file notes.md

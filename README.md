@@ -1,6 +1,6 @@
 # brainmeter
 
-[![Release](https://img.shields.io/badge/release-v0.1.0-blue)](https://github.com/Vicatim/brainmeter/releases/tag/v0.1.0) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE) [![Changelog](https://img.shields.io/badge/changelog-0.1.0-lightgrey)](CHANGELOG.md)
+[![Release](https://img.shields.io/badge/release-v0.2.0-blue)](https://github.com/Vicatim/brainmeter/releases/tag/v0.2.0) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE) [![Changelog](https://img.shields.io/badge/changelog-0.2.0-lightgrey)](CHANGELOG.md)
 
 Ask questions to your own Markdown notes with a local or online model, and see what every answer costs in tokens.
 
@@ -160,12 +160,14 @@ Token counts in the UI are estimates with the o200k tokenizer except where marke
 ## Development
 
 ```bash
-bun run test        # unit tests (converter, server)
+bun run test        # unit tests (converter, server, MCP, Obsidian client)
 bun run e2e         # Playwright end-to-end tests (uses your installed Chrome)
 bun run typecheck
 bun run server      # API with watch mode
 bun run web         # Vite dev server on :5173 (proxies /api)
 ```
+
+Releases: `bun scripts/version.ts <x.y.z>` sets the version everywhere, add a `CHANGELOG.md` section, commit, tag `v<x.y.z>` and push the tag. The release workflow builds the macOS app (Apple silicon and Intel) and the Obsidian plugin and drafts a GitHub release; the app is not signed yet.
 
 The demo GIF is recorded with `bun packages/web/scripts/demo.ts` against a server that holds only the example notes (needs Chrome and ffmpeg).
 

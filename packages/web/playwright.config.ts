@@ -13,7 +13,7 @@ export default defineConfig({
   timeout: 30_000,
   workers: 1,
   // Uses the installed Google Chrome (no browser download). Set PW_CHANNEL="" to use Playwright's own Chromium.
-  use: { baseURL: `http://localhost:${PORT}`, channel: process.env.PW_CHANNEL ?? "chrome", headless: true, locale: "en-US" },
+  use: { baseURL: `http://localhost:${PORT}`, channel: process.env.PW_CHANNEL === undefined ? "chrome" : process.env.PW_CHANNEL || undefined, headless: true, locale: "en-US" },
   webServer: {
     // Builds the UI, then serves it with the example notes, offline embeddings and a test model.
     command: "bunx --bun vite build && bun ../server/src/main.ts",

@@ -1,6 +1,6 @@
 [package]
 name = "brainmeter-desktop"
-version = "0.1.0"
+version = "0.2.0"
 description = "brainmeter desktop app: ask your Markdown notes, see every token"
 license = "MIT"
 edition = "2021"

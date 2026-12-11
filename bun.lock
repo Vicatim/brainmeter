@@ -7,7 +7,7 @@
     },
     "packages/converter": {
       "name": "@brainmeter/converter",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "bin": {
         "brain": "./src/cli.ts",
       },
@@ -22,11 +22,11 @@
     },
     "packages/desktop": {
       "name": "@brainmeter/desktop",
-      "version": "0.1.0",
+      "version": "0.2.0",
     },
     "packages/mcp": {
       "name": "@brainmeter/mcp",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "bin": {
         "brainmeter-mcp": "./src/main.ts",
       },
@@ -42,7 +42,7 @@
     },
     "packages/obsidian": {
       "name": "@brainmeter/obsidian",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "devDependencies": {
         "@brainmeter/server": "workspace:*",
         "@types/bun": "^1.4.5",
@@ -51,7 +51,7 @@
     },
     "packages/server": {
       "name": "@brainmeter/server",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "dependencies": {
         "@ai-sdk/anthropic": "^4.0.119",
         "@ai-sdk/openai-compatible": "^3.0.104",
@@ -70,7 +70,7 @@
     },
     "packages/web": {
       "name": "@brainmeter/web",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "dependencies": {
         "@ai-sdk/react": "^4.0.200",
         "@assistant-ui/react": "^0.15.40",

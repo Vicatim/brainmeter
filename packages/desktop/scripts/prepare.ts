@@ -8,8 +8,10 @@ import { $ } from "bun";
 const root = join(import.meta.dir, "../../..");
 const tauri = join(import.meta.dir, "../src-tauri");
 
-const triple = (await $`rustc --print host-tuple`.nothrow().quiet()).stdout.toString().trim()
-  || (await $`rustc -vV`.quiet()).stdout.toString().match(/host: (.+)/)![1];
+// TARGET_TRIPLE builds the sidecar for another target (CI builds Intel Macs on Apple silicon).
+const triple = process.env.TARGET_TRIPLE
+  || (await $`rustc --print host-tuple`.nothrow().quiet()).stdout.toString().trim()
+  || (await $`rustc -vV`.quiet()).stdout.toString().match(/host: (.+)/)![1]!;
 const bunTarget: Record<string, string> = {
   "aarch64-apple-darwin": "bun-darwin-arm64",
   "x86_64-apple-darwin": "bun-darwin-x64",

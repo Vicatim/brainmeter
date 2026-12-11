@@ -12,3 +12,4 @@ playwright-report/
 CLAUDE.local.md
 STATUS.md
 *.bun-build
+release/

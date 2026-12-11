@@ -2,7 +2,9 @@
 
 All notable changes to this project. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.2.0] - 2026-12-11
+
+Desktop app, Obsidian support and release builds.
 
 ### Desktop app (`packages/desktop`)
 - Tauri 2 app for macOS: the server runs as a compiled sidecar (`bun build --compile`) on a free port bound to `127.0.0.1`; a loading page waits for `/api/health`.
@@ -16,6 +18,10 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 - The desktop app hands `obsidian://` and web links to the system instead of navigating away.
 - Obsidian plugin (`packages/obsidian`, desktop): chat in the sidebar against the local server, sources open the note, token line per answer, commands "Add this vault to brainmeter" and "Ask about the selection".
 - Server sends CORS headers for the Obsidian app origin only.
+
+### Releases
+- GitHub Actions: CI (unit, types, end-to-end, plugin build) and a release workflow that builds the macOS app for Apple silicon and Intel (`.app.zip`, `.dmg`) and the Obsidian plugin, then drafts a GitHub release with checksums.
+- `scripts/version.ts` sets one version in every package, the Tauri app, the plugin manifest and the README; `scripts/release-notes.ts` prints a CHANGELOG section.
 
 ### Server
 - `HOST`, `BRAIN_INDEX_IN_BACKGROUND` and `BRAIN_EXIT_WITH_STDIN` for embedding the server in other apps; `SIGTERM` closes the index cleanly.
@@ -51,4 +57,5 @@ First public release.
 ### MCP (`packages/mcp`)
 - Read-only MCP server (stdio) over the same index: `search_notes`, `get_note`, `list_notes`, `token_stats`, each result with a token line.
 
+[0.2.0]: https://github.com/Vicatim/brainmeter/releases/tag/v0.2.0
 [0.1.0]: https://github.com/Vicatim/brainmeter/releases/tag/v0.1.0
