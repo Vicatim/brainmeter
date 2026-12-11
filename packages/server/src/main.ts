@@ -12,7 +12,9 @@ const cfg = loadConfig();
 // BRAIN_SETUP_DONE=1 skips the first-start setup (used by tests and headless installs).
 const { store, embedder, library, settingsPath } = await openBrain(cfg, { setupDone: process.env.BRAIN_SETUP_DONE === "1" });
 if (!library.settings.folders.length) console.log("no note folders yet: add one in the UI (Settings) or set NOTES_DIR");
-await library.indexAll();
+// BRAIN_INDEX_IN_BACKGROUND=1 (desktop app): answer requests right away, progress arrives via /api/events.
+if (process.env.BRAIN_INDEX_IN_BACKGROUND === "1") void library.indexAll();
+else await library.indexAll();
 library.syncWatchers();
 library.startPolling(Number(process.env.BRAIN_POLL_SECONDS ?? 0));
 
@@ -39,7 +41,16 @@ if (existsSync(webDist)) {
   });
 }
 
-process.on("SIGINT", () => { library.close(); process.exit(0); });
+const shutdown = () => { library.close(); process.exit(0); };
+process.on("SIGINT", shutdown);
+process.on("SIGTERM", shutdown);
+// BRAIN_EXIT_WITH_STDIN=1: the parent (desktop app) holds our stdin; when it goes away, so do we.
+if (process.env.BRAIN_EXIT_WITH_STDIN === "1") {
+  process.stdin.on("end", shutdown);
+  process.stdin.on("close", shutdown);
+  process.stdin.resume();
+}
 
-export default { port: cfg.port, fetch: app.fetch, idleTimeout: 120 };
+// HOST=127.0.0.1 keeps the server local (the desktop app sets it).
+export default { port: cfg.port, hostname: process.env.HOST || undefined, fetch: app.fetch, idleTimeout: 120 };
 console.log(`brainmeter server on http://localhost:${cfg.port} (default model ${defaultModel})`);

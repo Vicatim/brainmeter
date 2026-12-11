@@ -20,6 +20,10 @@
         "@types/bun": "^1.4.5",
       },
     },
+    "packages/desktop": {
+      "name": "@brainmeter/desktop",
+      "version": "0.1.0",
+    },
     "packages/mcp": {
       "name": "@brainmeter/mcp",
       "version": "0.1.0",
@@ -117,6 +121,8 @@
     "@babel/runtime": ["@babel/runtime@7.29.17", "", {}, "sha512-CvlZdpED5dsu21yK0DfpXksJWt1zeW09lY49hp7P9cA5Qedx/QkwEs1PfluSJjijH9i94oT9LmtgGWlPY8ISzw=="],
 
     "@brainmeter/converter": ["@brainmeter/converter@workspace:packages/converter"],
+
+    "@brainmeter/desktop": ["@brainmeter/desktop@workspace:packages/desktop"],
 
     "@brainmeter/mcp": ["@brainmeter/mcp@workspace:packages/mcp"],
 

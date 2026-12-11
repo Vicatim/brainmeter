@@ -57,6 +57,17 @@ bun run start                     # builds the UI and serves everything on http:
 
 Without any model setup the server still starts: search uses an offline hashing embedder, and the model list shows what is missing.
 
+### Desktop app (macOS)
+
+`packages/desktop` wraps the same server and UI in a [Tauri 2](https://tauri.app) window. The server is compiled into a single binary (`bun build --compile`) and started as a sidecar on a free local port, bound to `127.0.0.1`. Index, settings and translations live in the app's data folder (`~/Library/Application Support/dev.brainmeter.app`), the server log in `~/Library/Logs/dev.brainmeter.app/server.log`. Closing the app stops the server.
+
+```bash
+bun run desktop       # needs Rust; builds packages/desktop/src-tauri/target/release/bundle/macos/brainmeter.app
+bun run desktop:dev   # same, as a debug build in a window
+```
+
+The app adds the usual install folders (`/opt/homebrew/bin`, `/usr/local/bin`, `~/.local/bin`, `~/.bun/bin`) to its `PATH`, so it finds `claude` and `ollama` even though apps started from Finder have no shell `PATH`. The build is not signed yet; on first start use right click → Open.
+
 ### Model connections
 
 | Connection | Set in `.env` | Notes |
@@ -128,6 +139,7 @@ question ──► summaries pick notes ──► best sections ──► prompt
 | `packages/server` | Hono API, SQLite index, vector search in plain TypeScript, retrieval, chat endpoint, providers (Vercel AI SDK + `claude -p` adapter), benchmark |
 | `packages/web` | React + Vite, [assistant-ui](https://www.assistant-ui.com) chat, shadcn/ui-style components, Tailwind |
 | `packages/mcp` | MCP server (stdio) with `search_notes`, `get_note`, `list_notes`, `token_stats` |
+| `packages/desktop` | Tauri 2 desktop app: the compiled server as a sidecar, a loading page, app icon |
 
 Token counts in the UI are estimates with the o200k tokenizer except where marked "reported by the model". Claude uses a different tokenizer, so ratios are comparable but absolute numbers are not.
 

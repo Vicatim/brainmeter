@@ -2,6 +2,16 @@
 
 All notable changes to this project. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Desktop app (`packages/desktop`)
+- Tauri 2 app for macOS: the server runs as a compiled sidecar (`bun build --compile`) on a free port bound to `127.0.0.1`; a loading page waits for `/api/health`.
+- Data in the app data folder, server log in the app log folder; the server stops with the app (also on a crash, through a stdin pipe).
+- Extended `PATH` so Claude Code and Ollama are found when the app is started from Finder.
+
+### Server
+- `HOST`, `BRAIN_INDEX_IN_BACKGROUND` and `BRAIN_EXIT_WITH_STDIN` for embedding the server in other apps; `SIGTERM` closes the index cleanly.
+
 ## [0.1.0] - 2026-12-11
 
 First public release.

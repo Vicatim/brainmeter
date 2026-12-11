@@ -1,0 +1,11 @@
+{
+  "name": "@brainmeter/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prepare-sidecar": "bun scripts/prepare.ts",
+    "build": "bun scripts/prepare.ts && cd src-tauri && cargo tauri build --bundles app",
+    "dev": "bun scripts/prepare.ts && cd src-tauri && cargo tauri dev"
+  }
+}
