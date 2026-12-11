@@ -1,0 +1,18 @@
+{
+  "name": "@second-brain/converter",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "brain": "./src/cli.ts"
+  },
+  "main": "./src/index.ts",
+  "dependencies": {
+    "@toon-format/toon": "^4.4.0",
+    "js-tiktoken": "^1.0.21",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5"
+  }
+}

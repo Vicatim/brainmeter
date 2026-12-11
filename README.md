@@ -1,0 +1,159 @@
+# Second Brain
+
+Ask questions to your own Markdown notes with a local or online model, and see what every answer costs in tokens.
+
+![Demo: ask, switch to raw, compare](docs/demo.gif)
+
+Most "chat with your notes" tools hide what they send to the model. This one shows it: every answer lists its sources, the input and output tokens the model reported, and how much smaller the prompt was than the naive "paste everything" approach.
+
+## What it does
+
+- **Indexes a folder of Markdown notes** into SQLite: each note is split at its headings, stored raw and in a compact format, and embedded for search.
+- **Two-stage retrieval.** A short summary per note picks the relevant notes, then the best sections are ranked. Only those sections go to the model.
+- **Compact format.** Frontmatter and tables become [TOON](https://github.com/toon-format/toon), emphasis, link targets, comments and blank lines are dropped, code blocks stay as they are.
+- **Four model connections:** Ollama (local), Anthropic API, any OpenAI-compatible endpoint, and your installed **Claude Code** (`claude -p`, uses your own subscription; the app never logs in to Claude itself).
+- **Token accounting per answer:** real usage from the model, the same prompt raw vs. compact, and the comparison with the whole vault. A compare page shows each note raw, compact and as a summary.
+- **Several folders, kept up to date.** Add folders in Settings; each is watched and re-indexed when a note changes (only changed files are processed). For drives without file events there is a polling fallback (`BRAIN_POLL_SECONDS`).
+- **Settings in the UI:** folders, default model, default context format, sections per question. Errors (missing folder, unreadable file, model down) are shown where they happen instead of failing silently.
+- **Guided first start:** pick a notes folder (or the bundled examples), pick a model and test the connection, watch the first index build, start with three questions taken from your own notes.
+- **Inbox for new information:** paste text, drop a Markdown/text/PDF file or enter a link. The model suggests folder, title, tags and a summary; you edit them and see the exact file before anything is written. Saving only ever creates a new file, never overwrites one.
+- **UI in English, German and Turkish**, and in any other language on demand: the connected model translates the missing texts once, they are stored locally and marked as machine-translated. Answers follow the UI language, whatever language the notes are in.
+
+| Chat | Raw vs. compact |
+|---|---|
+| ![Chat with sources and token usage](docs/screenshots/chat.png) | ![Raw vs. compact](docs/screenshots/compare.png) |
+| **Inbox** | **German UI, German answer from English notes** |
+| ![Inbox with suggestion and preview](docs/screenshots/inbox.png) | ![German UI](docs/screenshots/chat-de.png) |
+
+## Results
+
+Measured on a private vault of 543 notes (1.59 M tokens) and on the example notes in this repo. Details: [`docs/messung-2026-12-10.md`](docs/messung-2026-12-10.md) (format), [`docs/messung-je-frage-2026-12-11.md`](docs/messung-je-frage-2026-12-11.md) (per question). Both reports are in German.
+
+| | Tokens | Saving |
+|---|---:|---:|
+| Whole vault, raw | 1,589,731 | – |
+| Whole vault, compact format | 1,457,706 | 8.3% |
+| All summaries (the index) | 94,426 | 94.1% |
+| One question, retrieved sections raw (avg. of 10) | 2,148 | 99.9% |
+| One question, summaries + compact sections (avg. of 10) | 2,004 | 99.9% (6.7% vs. raw sections) |
+
+With real usage reported by the model (qwen3:4b via Ollama, 10 questions on the example notes, each answered in both modes) the compact prompts used 9.8% fewer input tokens, with equivalent answers. On a 729-note copy of the vault the measured saving was 7.9%. In the 20-question eval (`examples/eval.json`) qwen3:4b answered 19/20 correctly with raw context and 20/20 with compact context ([report](docs/eval-2026-12-11.md)).
+
+The honest takeaway: **selection does the heavy lifting, the format adds a few percent on top.** TOON alone barely helps on text-heavy notes (tables shrank by 2.4%). Most of the format gain comes from dropping Markdown noise. Retrieval found the expected note for 9 of 10 questions; the compact format does not change which sections are picked.
+
+## Quick start
+
+Requirements: [Bun](https://bun.sh) 1.4+. Optional: [Ollama](https://ollama.com) for local models, Claude Code for the subscription connection.
+
+```bash
+bun install
+cp .env.example .env              # set NOTES_DIR to your notes folder
+ollama pull nomic-embed-text      # embeddings (optional, falls back to keyword hashing)
+ollama pull qwen3:4b              # a small local chat model (optional)
+bun run start                     # builds the UI and serves everything on http://localhost:8787
+```
+
+Without any model setup the server still starts: search uses an offline hashing embedder, and the model list shows what is missing.
+
+### Model connections
+
+| Connection | Set in `.env` | Notes |
+|---|---|---|
+| Ollama | `OLLAMA_BASE_URL`, `OLLAMA_MODEL` | Thinking models (qwen3) are detected; their reasoning is kept out of the answer. |
+| Claude Code | `CLAUDE_CLI_ENABLED=1` (default) | Runs `claude -p` without tools, MCP servers or session files. Claude Code adds its own system prompt, so reported input tokens are higher than the estimate. The cost it reports is the API-equivalent value. |
+| Anthropic API | `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` | Default model `claude-sonnet-5-5`. |
+| OpenAI-compatible | `OPENAI_BASE_URL`, `OPENAI_API_KEY`, `OPENAI_MODEL` | OpenAI, OpenRouter, LM Studio, vLLM, … |
+
+Default model: the Anthropic API if a key is set, otherwise Claude Code, otherwise the first local model. No prices are built in; set `MODEL_PRICES` if you want cost estimates for API models.
+
+### Evaluate retrieval and answers
+
+`examples/eval.json` has 20 questions with the note that should be found, keywords the answer must contain, and two questions the notes cannot answer.
+
+```bash
+bun run eval                                   # retrieval only: Hit@1, Hit@6, MRR, prompt sizes
+bun run eval -- --model ollama:qwen3:4b        # also answers every question raw and compact and checks them
+```
+
+Use your own questions file with `bun run bench --notes <dir> --questions <file.json>`.
+
+### CLI
+
+```bash
+bun run brain convert ./notes --report report.md      # measure raw vs. compact per format brick
+bun run brain convert ./notes --out ./compact         # write compact notes + _summaries.md
+bun run bench --notes ./notes --questions examples/questions.json [--model ollama:qwen3:4b]
+```
+
+## How it works
+
+```
+notes/*.md ──► converter ──► compact note + summary + sections
+                                   │
+                              embeddings (nomic-embed-text or hashing)
+                                   │
+                         SQLite (bun:sqlite), vectors in memory
+                                   │
+question ──► summaries pick notes ──► best sections ──► prompt (raw or compact)
+                                                          │
+                                   Ollama · Claude Code · Anthropic · OpenAI-compatible
+                                                          │
+                       streamed answer + sources + token usage (AI SDK UI message stream)
+```
+
+| Package | What is inside |
+|---|---|
+| `packages/converter` | Compact format (TOON frontmatter and tables, slim Markdown), extractive summaries, token counter (`js-tiktoken`, o200k), measurement, `brain` CLI |
+| `packages/server` | Hono API, SQLite index, vector search in plain TypeScript, retrieval, chat endpoint, providers (Vercel AI SDK + `claude -p` adapter), benchmark |
+| `packages/web` | React + Vite, [assistant-ui](https://www.assistant-ui.com) chat, shadcn/ui-style components, Tailwind |
+
+Token counts in the UI are estimates with the o200k tokenizer except where marked "reported by the model". Claude uses a different tokenizer, so ratios are comparable but absolute numbers are not.
+
+## Development
+
+```bash
+bun run test        # unit tests (converter, server)
+bun run e2e         # Playwright end-to-end tests (uses your installed Chrome)
+bun run typecheck
+bun run server      # API with watch mode
+bun run web         # Vite dev server on :5173 (proxies /api)
+```
+
+The demo GIF is recorded with `bun packages/web/scripts/demo.ts` against a server that holds only the example notes (needs Chrome and ffmpeg).
+
+## Built with coding agents
+
+This project was built by Claude Code agents, coordinated by a human product owner through a small multi-agent setup: a "conductor" agent hands out work orders and reviews results, a builder agent implements them, and the owner decides at checkpoints.
+
+What that looked like in practice:
+
+- **Measure first.** Phase 1 was only the converter and a measurement on real notes. The agent reported that TOON saves far less than hoped (8% overall, 2% on tables) instead of hiding it, and the project's pitch moved from "TOON saves tokens" to "selection + compact format".
+- **Small phases with reports.** Converter → server → UI → docs, each ending with tests, a commit and a short report with numbers.
+- **Guard rails.** Private notes never enter the repo (only aggregate numbers, no file names), no API keys are read or logged, measurements on a disposable copy of the vault.
+- **The agent tested its own UI** in a real browser, which caught two bugs that unit tests did not: a thinking model leaking its reasoning into answers, and follow-up questions where the model "corrected" earlier answers because it only saw the latest excerpts.
+
+## Similar tools
+
+Many good projects let you chat with your notes. A non-exhaustive list:
+
+- [Khoj](https://khoj.dev): open-source AI assistant for your notes and documents, self-hosted or as a service, with Obsidian and Emacs integrations.
+- [Reor](https://github.com/reorproject/reor): local-first desktop note app that links related notes and answers questions with local models.
+- [Smart Connections](https://github.com/brianpetro/obsidian-smart-connections): Obsidian plugin that finds related notes through embeddings and offers chat over the vault.
+- [Copilot for Obsidian](https://github.com/logancyang/obsidian-copilot): Obsidian plugin for chatting with your vault through many model providers, local ones included.
+- [AnythingLLM](https://github.com/Mintplex-Labs/anything-llm): desktop and Docker app for chatting with documents, with workspaces, agents and many model and vector-database backends.
+- [Open WebUI](https://github.com/open-webui/open-webui): self-hosted web interface for local and online models, with document upload and retrieval.
+- [GPT4All LocalDocs](https://docs.gpt4all.io/gpt4all_desktop/localdocs.html): the GPT4All desktop app indexes local folders and answers from them with local models.
+- [Msty](https://msty.ai): desktop app for local and online models with knowledge stacks built from your files.
+- [NotebookLM](https://notebooklm.google) (now Gemini Notebook): Google's hosted research notebook that answers from uploaded sources with citations.
+
+## What's different here
+
+- **Token and cost transparency per answer.** Every answer shows input and output tokens as reported by the model, the same prompt raw vs. compact, and the comparison with pasting the whole vault.
+- **Honest measurement.** The numbers above come with the method and the raw reports: the format saves about 8 to 10%, selection about 99%. The project says which part does the work.
+- **Claude Code subscription as a model, no API key.** The `claude -p` adapter uses the Claude Code you already have installed and signed in, without tools or MCP servers.
+- **A UI that translates itself.** Ship three languages, let the model fill in any other one once, keep the result locally and mark it.
+- **Planned (v2):** an MCP server so coding agents can query the same notes with the same token accounting.
+
+## License
+
+MIT

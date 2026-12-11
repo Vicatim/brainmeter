@@ -1,0 +1,13 @@
+node_modules/
+.env
+.env.*
+!.env.example
+*.tmp.ts
+data/
+dist/
+.claude/
+.playwright-mcp/
+test-results/
+playwright-report/
+CLAUDE.local.md
+STATUS.md

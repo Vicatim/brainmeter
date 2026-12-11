@@ -1,0 +1,12 @@
+[
+  { "q": "Which tram should I take in Lisbon instead of tram 28?", "expect": "travel/lisbon-trip.md" },
+  { "q": "How much water goes into the sourdough bread?", "expect": "cooking/bread.md" },
+  { "q": "How often do I feed the sourdough starter?", "expect": "cooking/starter.md" },
+  { "q": "How do I keep database data when a Docker container is removed?", "expect": "tech/docker-basics.md" },
+  { "q": "How can I make SQLite bulk inserts faster?", "expect": "tech/sqlite-notes.md" },
+  { "q": "What does noUncheckedIndexedAccess do in TypeScript?", "expect": "tech/typescript-tips.md" },
+  { "q": "How long is a run in week 4 of the 5k plan?", "expect": "health/running-plan.md" },
+  { "q": "Until what time is caffeine okay for good sleep?", "expect": "health/sleep.md" },
+  { "q": "When should I plant out tomatoes?", "expect": "projects/garden-plan.md" },
+  { "q": "How do I undo the last git commit but keep the changes?", "expect": "tech/git-cheatsheet.md" }
+]

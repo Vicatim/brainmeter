@@ -1,0 +1,22 @@
+[
+  { "q": "Which tram should I take in Lisbon instead of tram 28?", "expect": "travel/lisbon-trip.md", "keywords": ["12"] },
+  { "q": "Which card works for the metro and the train to Sintra?", "expect": "travel/lisbon-trip.md", "keywords": ["Viva Viagem"] },
+  { "q": "Where is the best sunset view in Lisbon?", "expect": "travel/lisbon-trip.md", "keywords": ["Senhora do Monte"] },
+  { "q": "How much water goes into the sourdough bread?", "expect": "cooking/bread.md", "keywords": ["350"] },
+  { "q": "How long is the bulk fermentation of the bread?", "expect": "cooking/bread.md", "keywords": ["4", "6"] },
+  { "q": "In what ratio do I feed the sourdough starter?", "expect": "cooking/starter.md", "keywords": ["1:1:1"] },
+  { "q": "How do I keep database data when a Docker container is removed?", "expect": "tech/docker-basics.md", "keywords": ["volume"] },
+  { "q": "Which command follows the logs of a container?", "expect": "tech/docker-basics.md", "keywords": ["logs -f"] },
+  { "q": "How can I make SQLite bulk inserts faster?", "expect": "tech/sqlite-notes.md", "keywords": ["transaction"] },
+  { "q": "How do I back up a SQLite database while the app is running?", "expect": "tech/sqlite-notes.md", "keywords": ["VACUUM INTO"] },
+  { "q": "What does noUncheckedIndexedAccess do in TypeScript?", "expect": "tech/typescript-tips.md", "keywords": ["undefined"] },
+  { "q": "Which utility type makes all fields optional?", "expect": "tech/typescript-tips.md", "keywords": ["Partial"] },
+  { "q": "How do I undo the last git commit but keep the changes?", "expect": "tech/git-cheatsheet.md", "keywords": ["reset --soft"] },
+  { "q": "How long is a run in week 4 of the 5k plan?", "expect": "health/running-plan.md", "keywords": ["5 min"] },
+  { "q": "Until what time is caffeine okay for good sleep?", "expect": "health/sleep.md", "keywords": ["2 pm"] },
+  { "q": "How long should a nap be?", "expect": "health/sleep.md", "keywords": ["20"] },
+  { "q": "When should I plant out tomatoes?", "expect": "projects/garden-plan.md", "keywords": ["May"] },
+  { "q": "What should I keep in the cabin bag on flights?", "expect": "travel/packing-list.md", "keywords": ["medication"] },
+  { "q": "What is my cat's name?", "unanswerable": true },
+  { "q": "Which stocks did I buy last year?", "unanswerable": true }
+]

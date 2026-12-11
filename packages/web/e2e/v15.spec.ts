@@ -1,0 +1,62 @@
+import { test, expect } from "@playwright/test";
+
+test("inbox: suggestion, preview, save only after confirming, never overwrite", async ({ page }) => {
+  await page.goto("/#inbox");
+  await page.getByLabel("Text", { exact: true }).fill("Kiwis are rich in vitamin C and taste a bit sour.");
+  await page.getByRole("button", { name: "Suggest folder and title" }).click();
+  await expect(page.getByTestId("inbox-preview")).toContainText("title: Test note");
+  await expect(page.getByTestId("inbox-preview")).toContainText("Kiwis are rich in vitamin C");
+  // nothing written yet
+  let notes = await (await page.request.get("/api/notes")).json();
+  expect(notes.some((n: { path: string }) => n.path.endsWith("test-note.md"))).toBe(false);
+  await page.getByRole("button", { name: "Save as new note" }).click();
+  await expect(page.getByRole("status")).toContainText("test-note.md");
+  await expect.poll(async () => (await (await page.request.get("/api/notes")).json()).some((n: { path: string }) => n.path.endsWith("test-note.md"))).toBe(true);
+  // same name again → refused, nothing overwritten
+  await page.getByRole("button", { name: "Add another" }).click();
+  await page.getByLabel("Text", { exact: true }).fill("Something else entirely.");
+  await page.getByRole("button", { name: "Suggest folder and title" }).click();
+  await page.getByRole("button", { name: "Save as new note" }).click();
+  await expect(page.getByRole("alert")).toContainText("already exists");
+});
+
+test("language: German UI, answers follow it, other languages get translated once", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Language").selectOption("de");
+  await expect(page.getByRole("button", { name: "Einstellungen" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Frag deine Notizen" })).toBeVisible();
+  // a language without a file: the banner offers a one-time translation
+  page.once("dialog", (d) => d.accept("es"));
+  await page.getByLabel("Sprache").selectOption("__other");
+  await expect(page.getByText(/texts are not translated yet/)).toBeVisible();
+  await page.getByRole("button", { name: /Translate with/ }).click();
+  await expect(page.getByText(/^\[es\] /).first()).toBeVisible();
+  const es = await (await page.request.get("/api/locales/es")).json();
+  expect(es.missing).toEqual([]);
+  expect(es.messages["nav.settings"]).toBe("[es] Settings");
+  await page.getByLabel(/Language/).selectOption("en");
+});
+
+test("setup wizard: folder, model test, index, suggestions", async ({ page }) => {
+  await page.request.put("/api/settings", { data: { setupDone: false } });
+  await page.goto("/");
+  await expect(page.getByText("Welcome to Second Brain")).toBeVisible();
+  await expect(page.getByText(/Added: notes/)).toBeVisible();
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Test connection" }).click();
+  await expect(page.getByText(/Works: replied in/)).toBeVisible();
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(page.getByText(/Done: \d+ notes/)).toBeVisible();
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(page.getByText(/What do my notes say about/).first()).toBeVisible();
+  await page.getByRole("button", { name: "Start chatting" }).click();
+  await expect(page.getByRole("button", { name: /What do my notes say about/ }).first()).toBeVisible();
+  expect((await (await page.request.get("/api/setup")).json()).done).toBe(true);
+});
+
+test("settings: a missing folder is reported", async ({ page }) => {
+  await page.goto("/#settings");
+  await page.getByLabel("Folder path").fill("/does/not/exist");
+  await page.getByRole("button", { name: "Add folder" }).click();
+  await expect(page.getByRole("alert")).toContainText("folder not found");
+});

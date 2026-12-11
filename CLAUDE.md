@@ -1,0 +1,21 @@
+# Notes for coding agents
+
+Second Brain: ask questions to Markdown notes with local or online models and show the tokens of every answer. Bun workspace, MIT.
+
+## Layout
+- `packages/converter`: compact format (TOON frontmatter/tables, slim Markdown), summaries, token counter, `brain` CLI.
+- `packages/server`: Hono API, SQLite index (`bun:sqlite`), vector search in TypeScript, library (folders, watcher, settings), providers (AI SDK + `claude -p`), inbox, UI translations, `bench.ts`.
+- `packages/web`: React + Vite + assistant-ui, shadcn/ui-style components; Playwright tests in `packages/web/e2e`.
+- `locales/`: shipped UI languages (`en.json` is the base; every key needs the same `{placeholders}` in all files).
+- `examples/`: self-written example notes, `questions.json`, `eval.json`.
+
+## Commands
+- `bun run test` (unit), `bun run e2e` (Playwright, installed Chrome), `bun run typecheck`, `bun run start`.
+- `bun run eval [-- --model <id>]`, `bun run bench --notes <dir> --questions <file>`.
+
+## Rules
+- Never commit real notes, API keys or `.env`; only `.env.example`.
+- New UI text: add the key to `locales/en.json`, `de.json` and `tr.json` (a unit test checks this).
+- The inbox must never overwrite files and must not write without the user's confirmation.
+- Tests create their data in temporary folders.
+- Private notes for a local setup can go in `CLAUDE.local.md` (ignored by git).
