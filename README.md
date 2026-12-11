@@ -1,5 +1,7 @@
 # brainmeter
 
+[![Release](https://img.shields.io/badge/release-v0.1.0-blue)](https://github.com/Vicatim/brainmeter/releases/tag/v0.1.0) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE) [![Changelog](https://img.shields.io/badge/changelog-0.1.0-lightgrey)](CHANGELOG.md)
+
 Ask questions to your own Markdown notes with a local or online model, and see what every answer costs in tokens.
 
 ![Demo: ask, switch to raw, compare](docs/demo.gif)

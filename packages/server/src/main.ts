@@ -22,12 +22,14 @@ const defaultModel = process.env.DEFAULT_MODEL || (pickDefault(models) ?? `ollam
 // Shipped UI languages in /locales; machine-translated ones next to the database.
 // Without a database file (BRAIN_DB=:memory:) translations go to a temporary folder.
 const localeDir = settingsPath ? join(dirname(cfg.dbPath), "locales") : mkdtempSync(join(tmpdir(), "brain-locales-"));
-const locales = new Locales(fileURLToPath(new URL("../../../locales", import.meta.url)), localeDir);
-const examplesDir = fileURLToPath(new URL("../../../examples/notes", import.meta.url));
+// BRAIN_RESOURCES points to bundled files (desktop app): <dir>/locales, <dir>/web, <dir>/examples/notes.
+const res = (rel: string, repoRel: string) => (process.env.BRAIN_RESOURCES ? join(process.env.BRAIN_RESOURCES, rel) : fileURLToPath(new URL(repoRel, import.meta.url)));
+const locales = new Locales(res("locales", "../../../locales"), localeDir);
+const examplesDir = res("examples/notes", "../../../examples/notes");
 const app = createApp({ store, embedder, providers, defaultModel, library, locales, examplesDir: existsSync(examplesDir) ? examplesDir : undefined });
 
 // Serve the built web UI (packages/web/dist) when it exists: one process for everything.
-const webDist = fileURLToPath(new URL("../../web/dist", import.meta.url));
+const webDist = res("web", "../../web/dist");
 if (existsSync(webDist)) {
   app.get("*", async (c) => {
     const path = new URL(c.req.url).pathname;
