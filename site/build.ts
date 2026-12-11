@@ -91,6 +91,7 @@ const assets: [string, string][] = [
   ["docs/screenshots/compare.png", "compare.png"],
   ["docs/screenshots/inbox.png", "inbox.png"],
   ["docs/screenshots/chat-de.png", "chat-de.png"],
+  ["docs/screenshots/chat-obsidian.png", "chat-obsidian.png"],
 ];
 for (const [from, to] of assets) copyFileSync(join(root, from), join(out, "assets", to));
 copyFileSync(join(here, "style.css"), join(out, "style.css"));

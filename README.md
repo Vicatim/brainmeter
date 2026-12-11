@@ -10,6 +10,22 @@ Documentation: [vicatim.github.io/brainmeter](https://vicatim.github.io/brainmet
 
 Most "chat with your notes" tools hide what they send to the model. This one shows it: every answer lists its sources, the input and output tokens the model reported, and how much smaller the prompt was than the naive "paste everything" approach.
 
+## Download
+
+| | File (on the [releases page](https://github.com/Vicatim/brainmeter/releases/latest)) |
+|---|---|
+| macOS, Apple silicon | `brainmeter-<version>-macos-arm64.dmg` or `.app.zip` |
+| macOS, Intel | `brainmeter-<version>-macos-x64.dmg` or `.app.zip` |
+| Obsidian plugin | `brainmeter-obsidian-<version>.zip` (or `main.js`, `manifest.json`, `styles.css`) |
+| From source | see [Quick start](#quick-start); runs anywhere Bun runs |
+
+**The macOS app is not signed yet**, so Gatekeeper blocks the first start ("brainmeter cannot be opened" or "is damaged"). Either:
+
+- open it once, then go to *System Settings → Privacy & Security* and click **Open Anyway** (on older macOS: right click the app → *Open*), or
+- remove the download flag in Terminal: `xattr -dr com.apple.quarantine /Applications/brainmeter.app`
+
+Check the download against `SHA256SUMS.txt` from the same release if you like: `shasum -a 256 -c SHA256SUMS.txt --ignore-missing`.
+
 ## What it does
 
 - **Indexes a folder of Markdown notes** into SQLite: each note is split at its headings, stored raw and in a compact format, and embedded for search.
@@ -21,6 +37,9 @@ Most "chat with your notes" tools hide what they send to the model. This one sho
 - **Settings in the UI:** folders, default model, default context format, sections per question. Errors (missing folder, unreadable file, model down) are shown where they happen instead of failing silently.
 - **Guided first start:** pick a notes folder (or the bundled examples), pick a model and test the connection, watch the first index build, start with three questions taken from your own notes.
 - **Inbox for new information:** paste text, drop a Markdown/text/PDF file or enter a link. The model suggests folder, title, tags and a summary; you edit them and see the exact file before anything is written. Saving only ever creates a new file, never overwrites one.
+- **Desktop app for macOS** (Tauri): the server runs inside the app, bound to your computer only, and stops when you quit.
+- **Made for Obsidian vaults:** wiki links, embeds and callouts are understood, sources open the note in Obsidian, and an Obsidian plugin brings the chat into the sidebar.
+- **MCP server for coding agents:** Claude Code and other agents search your notes read-only, with a token line under every result.
 - **UI in English, German and Turkish**, and in any other language on demand: the connected model translates the missing texts once, they are stored locally and marked as machine-translated. Answers follow the UI language, whatever language the notes are in.
 
 | Chat | Raw vs. compact |
@@ -68,7 +87,7 @@ bun run desktop       # needs Rust; builds packages/desktop/src-tauri/target/rel
 bun run desktop:dev   # same, as a debug build in a window
 ```
 
-The app adds the usual install folders (`/opt/homebrew/bin`, `/usr/local/bin`, `~/.local/bin`, `~/.bun/bin`) to its `PATH`, so it finds `claude` and `ollama` even though apps started from Finder have no shell `PATH`. The build is not signed yet; on first start use right click → Open.
+The app adds the usual install folders (`/opt/homebrew/bin`, `/usr/local/bin`, `~/.local/bin`, `~/.bun/bin`) to its `PATH`, so it finds `claude` and `ollama` even though apps started from Finder have no shell `PATH`. The build is not signed yet; see [Download](#download) for the first start.
 
 ### Obsidian
 
@@ -80,6 +99,8 @@ brainmeter reads Obsidian vaults as they are: wiki links (`[[Note#Heading|alias]
 bun run obsidian      # builds packages/obsidian/dist/{main.js,manifest.json,styles.css}
 mkdir -p "<vault>/.obsidian/plugins/brainmeter" && cp packages/obsidian/dist/* "<vault>/.obsidian/plugins/brainmeter/"
 ```
+
+![Sources with Obsidian links](docs/screenshots/chat-obsidian.png)
 
 Enable it under Settings → Community plugins, start the server (desktop app or `bun run start`), then run "brainmeter: Add this vault to brainmeter" once. The chat shows sources (click opens the note) and a token line per answer; "Ask about the selection" sends the selected text as a question. The server accepts cross-origin requests only from Obsidian (`app://obsidian.md`).
 

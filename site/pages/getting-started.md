@@ -6,7 +6,7 @@ brainmeter runs on your computer. Your notes stay where they are; it only reads 
 
 1. Download `brainmeter-<version>-macos-arm64.app.zip` (Apple silicon) or `-x64` (Intel) from the [releases page](https://github.com/Vicatim/brainmeter/releases/latest).
 2. Unzip it and move `brainmeter.app` to *Applications*.
-3. The app is not signed yet: open it the first time with right click → *Open*.
+3. The app is not signed yet, so macOS blocks the first start. Open it once, then click **Open Anyway** in *System Settings → Privacy & Security* (older macOS: right click → *Open*), or run `xattr -dr com.apple.quarantine /Applications/brainmeter.app`.
 
 The first start walks you through four steps: pick a notes folder (or the bundled examples), pick a model and test it, watch the first index build, and start with three questions taken from your own notes. Details: [Desktop app](desktop.md).
 

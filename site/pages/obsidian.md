@@ -6,6 +6,8 @@ brainmeter works with Obsidian vaults as they are, and comes with an Obsidian pl
 
 Add your vault folder (or a subfolder of it) in *Settings*. brainmeter only reads it. When a folder lies in a vault (it or a parent folder has `.obsidian/`), *Settings* shows the vault name and every source in an answer links to `obsidian://open`, so a click opens the note in Obsidian.
 
+![Sources of an answer, each with a link to Obsidian](assets/chat-obsidian.png)
+
 The compact format understands Obsidian syntax and keeps only what carries meaning:
 
 | In the note | Sent to the model |
