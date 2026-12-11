@@ -54,6 +54,11 @@ Type a question. Each answer shows:
 
 The *Compare* page shows a single note raw, compact and as a summary, and the prompt size of a question in both formats.
 
+## Languages
+
+- **Interface:** English, German and Turkish are built in. For any other language pick *Other language…* in the language menu, enter its code (`fr`, `ar`, `ja` …) and click *Translate with …*: the connected model translates the missing texts once, they are stored locally and marked as machine-translated. Right-to-left languages (Arabic, Hebrew, Persian, Urdu) mirror the layout.
+- **Answers** come in the language of your question, whatever language the notes are in. The interface language is only the fallback when a question has no clear language (a keyword, a name, code). To always get answers in the interface language, turn on *Always answer in the interface language* in *Settings*. Inbox titles and summaries follow the same rule.
+
 ## Add new notes
 
 The *Inbox* takes pasted text, a Markdown, text or PDF file, or a link. The model suggests a folder, title, tags and a summary; you edit them and see the exact file before anything is written. brainmeter never overwrites a file.

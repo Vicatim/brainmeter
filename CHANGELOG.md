@@ -2,7 +2,9 @@
 
 All notable changes to this project. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.3.1] - 2026-12-11
+
+Answer language and right-to-left layout.
 
 ### Answer language
 - Answers come in the language of the question by default; the UI language is only the fallback when the question has no clear language (a keyword, a name, code, a few characters).
@@ -85,6 +87,7 @@ First public release.
 ### MCP (`packages/mcp`)
 - Read-only MCP server (stdio) over the same index: `search_notes`, `get_note`, `list_notes`, `token_stats`, each result with a token line.
 
+[0.3.1]: https://github.com/Vicatim/brainmeter/releases/tag/v0.3.1
 [0.3.0]: https://github.com/Vicatim/brainmeter/releases/tag/v0.3.0
 [0.2.0]: https://github.com/Vicatim/brainmeter/releases/tag/v0.2.0
 [0.1.0]: https://github.com/Vicatim/brainmeter/releases/tag/v0.1.0
