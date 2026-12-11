@@ -5,6 +5,7 @@ brainmeter: ask questions to Markdown notes with local or online models and show
 ## Layout
 - `packages/converter`: compact format (TOON frontmatter/tables, slim Markdown), summaries, token counter, `brain` CLI.
 - `packages/server`: Hono API, SQLite index (`bun:sqlite`), vector search in TypeScript, library (folders, watcher, settings), providers (AI SDK + `claude -p`), inbox, UI translations, `bench.ts`.
+- `packages/mcp`: read-only MCP server (stdio) over the same index; tool results carry their text in `structuredContent` too (Claude Code passes only that to the model).
 - `packages/web`: React + Vite + assistant-ui, shadcn/ui-style components; Playwright tests in `packages/web/e2e`.
 - `locales/`: shipped UI languages (`en.json` is the base; every key needs the same `{placeholders}` in all files).
 - `examples/`: self-written example notes, `questions.json`, `eval.json`.

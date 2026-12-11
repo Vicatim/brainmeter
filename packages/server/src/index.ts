@@ -9,3 +9,4 @@ export { chunkNote, prepareNote } from "./chunk";
 export { Library, labelFor, SettingsError, DEFAULT_SETTINGS, type Settings, type Folder, type LibraryEvent } from "./library";
 export { Locales, parseJsonObject, languageName, isLang, type LocaleInfo } from "./locales";
 export { extract, propose, renderNote, saveNote, slugify, htmlToText, folderTree, InboxError } from "./inbox";
+export { openBrain, type Brain } from "./bootstrap";

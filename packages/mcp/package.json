@@ -1,0 +1,19 @@
+{
+  "name": "@brainmeter/mcp",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "brainmeter-mcp": "./src/main.ts"
+  },
+  "main": "./src/index.ts",
+  "dependencies": {
+    "@brainmeter/converter": "workspace:*",
+    "@brainmeter/server": "workspace:*",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5"
+  }
+}

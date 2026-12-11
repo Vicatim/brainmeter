@@ -66,6 +66,25 @@ Without any model setup the server still starts: search uses an offline hashing 
 
 Default model: the Anthropic API if a key is set, otherwise Claude Code, otherwise the first local model. No prices are built in; set `MODEL_PRICES` if you want cost estimates for API models.
 
+### Use your notes from coding agents (MCP)
+
+`packages/mcp` is an MCP server (stdio) over the same index and settings as the web app. It is read-only and every result ends with a token line, so the agent sees what the context costs.
+
+```bash
+claude mcp add brainmeter -- bun /path/to/brainmeter/packages/mcp/src/main.ts
+# other MCP clients: command "bun", args ["/path/to/brainmeter/packages/mcp/src/main.ts"]
+```
+
+| Tool | What it returns |
+|---|---|
+| `search_notes` | best matching sections (compact by default, `format: "raw"` optional) with numbered sources |
+| `get_note` | one note as compact text, raw Markdown or its summary |
+| `list_notes` | paths and titles with raw and compact token counts |
+| `token_stats` | size of the collection: raw, compact, summaries |
+
+Example result footer: `tokens: 346 (compact) · raw sections 374 · whole collection 1,657 · saved 7.5% vs. raw, 79.1% vs. collection`.
+Set `NOTES_DIR` (or add folders in the web app) and optionally `BRAIN_DB` to choose the index; by default it uses `data/brain.sqlite` in the repo.
+
 ### Evaluate retrieval and answers
 
 `examples/eval.json` has 20 questions with the note that should be found, keywords the answer must contain, and two questions the notes cannot answer.
@@ -106,6 +125,7 @@ question ──► summaries pick notes ──► best sections ──► prompt
 | `packages/converter` | Compact format (TOON frontmatter and tables, slim Markdown), extractive summaries, token counter (`js-tiktoken`, o200k), measurement, `brain` CLI |
 | `packages/server` | Hono API, SQLite index, vector search in plain TypeScript, retrieval, chat endpoint, providers (Vercel AI SDK + `claude -p` adapter), benchmark |
 | `packages/web` | React + Vite, [assistant-ui](https://www.assistant-ui.com) chat, shadcn/ui-style components, Tailwind |
+| `packages/mcp` | MCP server (stdio) with `search_notes`, `get_note`, `list_notes`, `token_stats` |
 
 Token counts in the UI are estimates with the o200k tokenizer except where marked "reported by the model". Claude uses a different tokenizer, so ratios are comparable but absolute numbers are not.
 
@@ -152,7 +172,7 @@ Many good projects let you chat with your notes. A non-exhaustive list:
 - **Honest measurement.** The numbers above come with the method and the raw reports: the format saves about 8 to 10%, selection about 99%. The project says which part does the work.
 - **Claude Code subscription as a model, no API key.** The `claude -p` adapter uses the Claude Code you already have installed and signed in, without tools or MCP servers.
 - **A UI that translates itself.** Ship three languages, let the model fill in any other one once, keep the result locally and mark it.
-- **Planned (v2):** an MCP server so coding agents can query the same notes with the same token accounting.
+- **An MCP server with the same token accounting**, so coding agents can use the notes and see what each lookup costs.
 
 ## License
 

@@ -6,7 +6,7 @@
     "packages/*"
   ],
   "scripts": {
-    "test": "bun --env-file=/dev/null test packages/converter packages/server",
+    "test": "bun --env-file=/dev/null test packages/converter packages/server packages/mcp",
     "brain": "bun packages/converter/src/cli.ts",
     "start": "bun run build:web && bun packages/server/src/main.ts",
     "server": "bun --watch packages/server/src/main.ts",
@@ -14,7 +14,8 @@
     "build:web": "cd packages/web && bunx --bun vite build",
     "bench": "bun packages/server/src/bench.ts",
     "e2e": "cd packages/web && bunx playwright test",
-    "typecheck": "cd packages/converter && ../server/node_modules/.bin/tsc --noEmit -p . && cd ../server && ./node_modules/.bin/tsc --noEmit -p . && cd ../web && ../server/node_modules/.bin/tsc --noEmit -p .",
-    "eval": "bun --env-file=/dev/null packages/server/src/bench.ts --notes examples/notes --questions examples/eval.json"
+    "typecheck": "cd packages/converter && ../server/node_modules/.bin/tsc --noEmit -p . && cd ../server && ./node_modules/.bin/tsc --noEmit -p . && cd ../web && ../server/node_modules/.bin/tsc --noEmit -p . && cd ../mcp && ../server/node_modules/.bin/tsc --noEmit -p .",
+    "eval": "bun --env-file=/dev/null packages/server/src/bench.ts --notes examples/notes --questions examples/eval.json",
+    "mcp": "bun --env-file=/dev/null packages/mcp/src/main.ts"
   }
 }

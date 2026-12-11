@@ -43,7 +43,7 @@ export class Store {
 
   constructor(path = ":memory:") {
     this.db = new Database(path, { create: true });
-    this.db.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;");
+    this.db.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;"); // web and MCP server may share the file
     this.db.exec(SCHEMA);
   }
 

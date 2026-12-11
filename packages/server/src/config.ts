@@ -1,3 +1,5 @@
+import { fileURLToPath } from "node:url";
+
 export interface Config {
   port: number;
   dbPath: string;
@@ -26,7 +28,8 @@ export function loadConfig(input: Record<string, string | undefined> = process.e
   try { prices = env.MODEL_PRICES ? JSON.parse(env.MODEL_PRICES) : {}; } catch { /* ignore */ }
   return {
     port: Number(env.PORT ?? 8787),
-    dbPath: env.BRAIN_DB ?? "data/brain.sqlite",
+    // default: <repo>/data/brain.sqlite, independent of the working directory (the MCP server starts elsewhere)
+    dbPath: env.BRAIN_DB ?? fileURLToPath(new URL("../../../data/brain.sqlite", import.meta.url)),
     notesDirs: (env.NOTES_DIR ?? "").split(",").map((s) => s.trim()).filter(Boolean),
     ollamaUrl: env.OLLAMA_BASE_URL ?? "http://localhost:11434",
     ollamaModel: env.OLLAMA_MODEL ?? "qwen3:4b",
