@@ -17,6 +17,10 @@ interface I18n {
 const Ctx = createContext<I18n | null>(null);
 const KEY = "brain.lang";
 
+/** Languages written right to left (by base code: "ar", "ar-EG", "fa-IR" …). */
+const RTL = new Set(["ar", "he", "iw", "fa", "ur", "ps", "sd", "ug", "yi", "dv", "ckb"]);
+export const isRtl = (lang: string) => RTL.has(lang.toLowerCase().split("-")[0]!);
+
 function initialLang(): string {
   try { const saved = localStorage.getItem(KEY); if (saved) return saved; } catch { /* storage blocked */ }
   return (navigator.language || "en").split("-")[0]!.toLowerCase();
@@ -43,6 +47,14 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     load(lang).catch(() => load("en").catch(() => {}));
     document.documentElement.lang = lang;
   }, [lang, load]);
+
+  // The layout uses logical CSS (ms-/pe-/text-end/border-s …), so dir alone mirrors it.
+  // An RTL language turns RTL once most of its texts exist: English fallback texts in an
+  // RTL layout would show their punctuation on the wrong side.
+  useEffect(() => {
+    const translated = data?.lang === lang && data.missing.length < Object.keys(data.messages).length / 2;
+    document.documentElement.dir = isRtl(lang) && translated ? "rtl" : "ltr";
+  }, [lang, data]);
 
   const setLang = useCallback((l: string) => {
     setLangState(l);

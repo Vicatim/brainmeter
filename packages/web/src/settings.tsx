@@ -18,7 +18,7 @@ function NumberField({ id, label, hint, value, min, max, onChange }: { id: strin
         <span className="block text-xs text-muted-foreground">{hint}</span>
       </label>
       <input id={id} type="number" min={min} max={max} value={value} onChange={(e) => onChange(Number(e.target.value))}
-        className="h-9 w-20 rounded-lg border bg-card px-2 text-right text-sm tabular-nums outline-none focus:ring-2 focus:ring-primary/50" />
+        className="h-9 w-20 rounded-lg border bg-card px-2 text-end text-sm tabular-nums outline-none focus:ring-2 focus:ring-primary/50" />
     </div>
   );
 }
@@ -95,7 +95,7 @@ export function SettingsPage({ onSetup }: { onSetup?: () => void }) {
                     {f.vault && <Badge variant="outline">{t("settings.obsidianVault", { name: f.vault })}</Badge>}
                     {status.indexing.includes(f.label) && (
                       <Badge variant="secondary">
-                        <Loader2 className="mr-1 size-3 animate-spin" />
+                        <Loader2 className="me-1 size-3 animate-spin" />
                         {t("settings.indexing")}{(progress[f.label] ?? status.progress?.[f.label]) ? ` ${fmt((progress[f.label] ?? status.progress![f.label])!.done)} / ${fmt((progress[f.label] ?? status.progress![f.label])!.total)}` : ""}
                       </Badge>
                     )}

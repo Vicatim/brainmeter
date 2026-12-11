@@ -45,7 +45,7 @@ function QueryCompare() {
                 <div className="h-2.5 rounded-full bg-muted">
                   <div className="h-2.5 rounded-full bg-primary" style={{ width: `${Math.max(1, (Math.log10(r.v + 1) / Math.log10(res.tokens.fullVault + 1)) * 100)}%` }} />
                 </div>
-                <span className="text-right tabular-nums">{fmt(r.v)}</span>
+                <span className="text-end tabular-nums">{fmt(r.v)}</span>
               </div>
             ))}
             <p className="text-xs text-muted-foreground">{t("compare.logNote", { sections: pct(res.tokens.compact, res.tokens.raw), vault: pct(res.tokens.compact, res.tokens.fullVault) })}</p>
@@ -96,7 +96,7 @@ export function ComparePage() {
             {notes.map((n) => (
               <li key={n.id}>
                 <button onClick={() => api.note(n.id).then(setSel)}
-                  className={cn("flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-muted", sel?.id === n.id && "bg-accent")}>
+                  className={cn("flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-start text-sm hover:bg-muted", sel?.id === n.id && "bg-accent")}>
                   <span className="truncate">{n.title}</span>
                   <span className="shrink-0 text-xs text-good tabular-nums">−{pct(n.compact_tokens, n.raw_tokens)}</span>
                 </button>

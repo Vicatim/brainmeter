@@ -51,7 +51,7 @@ function UsagePart({ data }: DataMessagePartProps<UsageData>) {
           · ${usage.costUsd.toFixed(4)}{data.model.startsWith("claude-cli:") ? ` ${t("usage.apiEquivalent")}` : ""}
         </span>
       )}
-      <span className="ml-auto flex items-center gap-1.5">
+      <span className="ms-auto flex items-center gap-1.5">
         <span title={t("usage.sameSections")}>{t("usage.rawToCompact", { raw: fmt(estimate.rawPrompt), compact: fmt(estimate.compactPrompt) })}</span>
         {saved > 0 && <Badge variant="good">−{pct(estimate.compactPrompt, estimate.rawPrompt)}</Badge>}
         <span title={t("usage.vsVaultHint")}>{t("usage.vsVault", { count: fmt(estimate.fullVault) })}</span>

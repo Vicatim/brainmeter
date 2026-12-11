@@ -2,6 +2,11 @@
 
 All notable changes to this project. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### UI
+- Right-to-left languages (Arabic, Hebrew, Persian, Urdu and others): the page gets `dir="rtl"` once the language is mostly translated, and the layout uses logical CSS (`ms-`/`pe-`/`text-end`/`border-s`, `padding-inline-start`), so it mirrors as a whole.
+
 ## [0.3.0] - 2026-12-11
 
 Windows and Linux builds.

@@ -49,7 +49,7 @@ function Shell() {
             </button>
           ))}
         </nav>
-        <span className="ml-auto hidden text-xs text-muted-foreground lg:block">{t("app.tagline")}</span>
+        <span className="ms-auto hidden text-xs text-muted-foreground lg:block">{t("app.tagline")}</span>
         <LanguagePicker />
       </header>
       <TranslationBanner model={model} />

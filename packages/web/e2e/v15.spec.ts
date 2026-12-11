@@ -60,3 +60,30 @@ test("settings: a missing folder is reported", async ({ page }) => {
   await page.getByRole("button", { name: "Add folder" }).click();
   await expect(page.getByRole("alert")).toContainText("folder not found");
 });
+
+test("right-to-left: Arabic mirrors the layout, English switches it back", async ({ page }) => {
+  await page.goto("/");
+  const html = page.locator("html");
+  await expect(html).toHaveAttribute("dir", "ltr");
+  const aside = page.locator("aside").first();
+  const main = page.getByRole("heading", { name: "Ask your notes" });
+  // LTR: the session panel sits right of the chat
+  expect((await aside.boundingBox())!.x).toBeGreaterThan((await main.boundingBox())!.x);
+  page.once("dialog", (d) => d.accept("ar"));
+  await page.getByLabel("Language").selectOption("__other");
+  await expect(html).toHaveAttribute("lang", "ar");
+  // untranslated: English fallback texts stay left to right
+  await expect(page.getByText(/texts are not translated yet/)).toBeVisible();
+  await expect(html).toHaveAttribute("dir", "ltr");
+  await page.getByRole("button", { name: /Translate with/ }).click();
+  await expect(page.getByText(/^\[ar\] /).first()).toBeVisible();
+  await expect(html).toHaveAttribute("dir", "rtl");
+  // RTL: the same panel moves to the left, its border to the inline start (now the right edge)
+  await expect.poll(async () => (await aside.boundingBox())!.x).toBeLessThan((await main.boundingBox())!.x);
+  expect(await aside.evaluate((el) => getComputedStyle(el).borderRightWidth)).toBe("1px");
+  // after a reload the saved language keeps the direction
+  await page.reload();
+  await expect(html).toHaveAttribute("dir", "rtl");
+  await page.getByLabel(/Language/).selectOption("en");
+  await expect(html).toHaveAttribute("dir", "ltr");
+});

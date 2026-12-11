@@ -35,13 +35,13 @@ function SessionTotals() {
       <CardHeader><CardTitle>{tr("session.title")}</CardTitle></CardHeader>
       <CardContent>
         <dl className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-sm">
-          <dt className="text-muted-foreground">{tr("session.answers")}</dt><dd className="text-right tabular-nums">{t.answers}</dd>
-          <dt className="text-muted-foreground">{tr("session.input")}</dt><dd className="text-right tabular-nums">{fmt(t.input)}</dd>
-          <dt className="text-muted-foreground">{tr("session.output")}</dt><dd className="text-right tabular-nums">{fmt(t.output)}</dd>
-          <dt className="text-muted-foreground" title={tr("session.costHint")}>{tr("session.cost")}</dt><dd className="text-right tabular-nums">{t.hasCost ? `$${t.cost.toFixed(4)}` : "–"}</dd>
-          <dt className="text-muted-foreground">{tr("session.rawPrompts")}</dt><dd className="text-right tabular-nums">{fmt(t.raw)}</dd>
+          <dt className="text-muted-foreground">{tr("session.answers")}</dt><dd className="text-end tabular-nums">{t.answers}</dd>
+          <dt className="text-muted-foreground">{tr("session.input")}</dt><dd className="text-end tabular-nums">{fmt(t.input)}</dd>
+          <dt className="text-muted-foreground">{tr("session.output")}</dt><dd className="text-end tabular-nums">{fmt(t.output)}</dd>
+          <dt className="text-muted-foreground" title={tr("session.costHint")}>{tr("session.cost")}</dt><dd className="text-end tabular-nums">{t.hasCost ? `$${t.cost.toFixed(4)}` : "–"}</dd>
+          <dt className="text-muted-foreground">{tr("session.rawPrompts")}</dt><dd className="text-end tabular-nums">{fmt(t.raw)}</dd>
           <dt className="text-muted-foreground">{tr("session.compactPrompts")}</dt>
-          <dd className="text-right tabular-nums">{fmt(t.compact)} <span className="text-good">{t.raw ? `−${pct(t.compact, t.raw)}` : ""}</span></dd>
+          <dd className="text-end tabular-nums">{fmt(t.compact)} <span className="text-good">{t.raw ? `−${pct(t.compact, t.raw)}` : ""}</span></dd>
         </dl>
         {!t.hasCost && <p className="mt-3 text-xs text-muted-foreground">{tr("session.costNote")}</p>}
       </CardContent>
@@ -79,7 +79,7 @@ export function ChatPage({ model, setModel, suggestions }: { model: string; setM
         <div className="flex min-h-0 flex-col">
           <Thread suggestions={suggestions?.length ? suggestions : undefined} />
         </div>
-        <aside className="hidden flex-col gap-4 overflow-y-auto border-l p-4 lg:flex">
+        <aside className="hidden flex-col gap-4 overflow-y-auto border-s p-4 lg:flex">
           <Card>
             <CardHeader><CardTitle>{t("chat.model")}</CardTitle></CardHeader>
             <CardContent className="flex flex-col gap-3">
