@@ -4,6 +4,11 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Answer language
+- Answers come in the language of the question by default; the UI language is only the fallback when the question has no clear language (a keyword, a name, code, a few characters).
+- New setting *Always answer in the interface language* (off by default; texts in English, German and Turkish).
+- Inbox titles and summaries follow the same rule: the language of the text, the UI language as fallback (or always, with the setting).
+
 ### UI
 - Right-to-left languages (Arabic, Hebrew, Persian, Urdu and others): the page gets `dir="rtl"` once the language is mostly translated, and the layout uses logical CSS (`ms-`/`pe-`/`text-end`/`border-s`, `padding-inline-start`), so it mirrors as a whole.
 

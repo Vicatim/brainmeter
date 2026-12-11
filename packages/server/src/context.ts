@@ -12,7 +12,7 @@ export interface Source {
 export interface BuiltContext { mode: Mode; text: string; tokens: number; sources: Source[] }
 
 export const SYSTEM_PROMPT = `You answer questions using the user's notes below.
-Answer in the language of the question. Be concise.
+Answer in the language of the latest question. Be concise.
 Cite sources as [1], [2] using the numbers of the excerpts. If the notes do not contain the answer, say so.
 The excerpts were retrieved for the latest question only. Earlier answers in the conversation were based on other excerpts; do not judge or correct them against these notes.`;
 

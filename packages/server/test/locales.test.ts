@@ -84,10 +84,61 @@ describe("Locales", () => {
 });
 
 describe("answer language and api", () => {
-  test("system prompt follows the UI language", () => {
-    expect(systemPromptFor("de")).toContain("Answer in German");
-    expect(systemPromptFor()).toContain("language of the question");
-    expect(systemPromptFor("x; drop")).toContain("language of the question");
+  test("system prompt: language of the question, UI language only as fallback", () => {
+    const p = systemPromptFor("de");
+    expect(p).toContain("Answer in the language of the latest question, whatever language the notes are in.");
+    expect(p).toContain("If the question has no clear language (only a keyword, a name, code or a few characters), answer in German.");
+    expect(p).not.toContain("Always answer");
+    // without a (valid) UI language: just the language of the question
+    expect(systemPromptFor()).toContain("Answer in the language of the latest question.");
+    expect(systemPromptFor()).not.toContain("no clear language");
+    expect(systemPromptFor("x; drop")).toContain("Answer in the language of the latest question.");
+    expect(systemPromptFor("x; drop", { alwaysUi: true })).not.toContain("Always answer");
+  });
+
+  test("system prompt: 'always answer in the interface language'", () => {
+    const p = systemPromptFor("tr", { alwaysUi: true });
+    expect(p).toContain("Always answer in Turkish, whatever language the question and the notes are in.");
+    expect(p).not.toContain("no clear language");
+    expect(p).toContain("Cite sources"); // the rest of the prompt stays
+  });
+
+  test("the setting is off by default and steers chat and inbox prompts", async () => {
+    const dir = tmp();
+    mkdirSync(join(dir, "notes"));
+    writeFileSync(join(dir, "notes", "a.md"), "# Tram\nTake tram 28.\n");
+    const systems: string[] = [];
+    const capture: Providers = {
+      async list() { return []; },
+      stream(_id: string, system: string) {
+        systems.push(system);
+        const text = system.includes("file new information") ? JSON.stringify({ folder: "notes", title: "T", tags: ["x"], summary: "S" }) : "ok";
+        async function* gen() { yield text; }
+        return { textStream: gen(), usage: Promise.resolve(null) };
+      },
+    };
+    const store = new Store();
+    const library = new Library(store, hashEmbedder(), null);
+    await library.update({ folders: [join(dir, "notes")] });
+    await library.idle();
+    expect(library.settings.answerInUiLanguage).toBe(false);
+    const app = createApp({ store, embedder: hashEmbedder(), providers: capture, defaultModel: "fake:x", library });
+    const ask = async () => (await app.request("/api/chat", { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ lang: "de", messages: [{ role: "user", content: "Which tram?" }] }) })).text();
+    const inbox = () => app.request("/api/inbox/propose", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text: "Bonjour", lang: "de" }) });
+
+    await ask(); await inbox();
+    expect(systems[0]).toContain("no clear language");
+    expect(systems[0]).toContain("answer in German.");
+    expect(systems[1]).toContain("Write title and summary in the language of the text (if the text has no clear language");
+    expect(systems[1]).toContain(": German)");
+
+    const put = await app.request("/api/settings", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ answerInUiLanguage: true }) });
+    expect((await put.json()).answerInUiLanguage).toBe(true);
+    await ask(); await inbox();
+    expect(systems[2]).toContain("Always answer in German");
+    expect(systems[3]).toContain("Write title and summary in German.");
+    library.close();
   });
 
   test("locale endpoints", async () => {

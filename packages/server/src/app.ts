@@ -19,10 +19,19 @@ export interface AppDeps {
   fetcher?: typeof fetch;
 }
 
-/** The system prompt, optionally fixing the answer language (the UI language). */
-export function systemPromptFor(lang?: string): string {
+/**
+ * The system prompt with the answer-language rule:
+ * - default: the language of the question; the UI language only when the question has
+ *   no clear language (a keyword, a name, code, a few characters);
+ * - `alwaysUi`: always the UI language, whatever language the question and notes are in.
+ */
+export function systemPromptFor(lang?: string, opts: { alwaysUi?: boolean } = {}): string {
   if (!lang || !isLang(lang)) return SYSTEM_PROMPT;
-  return SYSTEM_PROMPT.replace("Answer in the language of the question.", `Answer in ${languageName(lang)}, whatever language the notes are in.`);
+  const name = languageName(lang);
+  const rule = opts.alwaysUi
+    ? `Always answer in ${name}, whatever language the question and the notes are in.`
+    : `Answer in the language of the latest question, whatever language the notes are in. If the question has no clear language (only a keyword, a name, code or a few characters), answer in ${name}.`;
+  return SYSTEM_PROMPT.replace("Answer in the language of the latest question.", rule);
 }
 
 interface UIPart { type: string; text?: string }
@@ -89,7 +98,7 @@ export function createApp(deps: AppDeps) {
     const { text, title, model, lang } = (await c.req.json()) as { text: string; title?: string; model?: string; lang?: string };
     if (!text?.trim()) return c.json({ error: "no text" }, 400);
     const modelId = model || library.settings.defaultModel || deps.defaultModel;
-    return c.json(await propose(text, title ?? "", library.settings.folders, providers, modelId, lang));
+    return c.json(await propose(text, title ?? "", library.settings.folders, providers, modelId, lang, { alwaysUi: library.settings.answerInUiLanguage }));
   });
   app.post("/api/inbox/preview", async (c) => {
     const b = (await c.req.json()) as { title: string; tags: string[]; summary: string; body: string; source?: string };
@@ -184,7 +193,7 @@ export function createApp(deps: AppDeps) {
           writer.write({ type: "source-document", sourceId: s.id, mediaType: "text/markdown", title: `${s.title}${s.heading ? " › " + s.heading : ""}`, filename: s.path });
         }
         writer.write({ type: "data-sources", data: linked(ctx.sources) });
-        const system = `${systemPromptFor(body.lang)}\n\n# Notes\n\n${ctx.text}`;
+        const system = `${systemPromptFor(body.lang, { alwaysUi: library.settings.answerInUiLanguage })}\n\n# Notes\n\n${ctx.text}`;
         const run = providers.stream(modelId, system, history, c.req.raw.signal);
         const id = "answer";
         writer.write({ type: "text-start", id });

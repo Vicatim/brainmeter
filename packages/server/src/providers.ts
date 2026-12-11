@@ -112,5 +112,9 @@ function fakeAnswer(system: string, messages: ChatMessage[]): string {
     const src = JSON.parse(messages[0]?.content ?? "{}") as Record<string, string>;
     return JSON.stringify(Object.fromEntries(Object.entries(src).map(([k, v]) => [k, `[${lang}] ${v}`])));
   }
-  return "This is a test answer based on your notes [1].";
+  // shows which answer-language rule the model got, so end-to-end tests can check it
+  const always = system.match(/Always answer in ([^,]+),/)?.[1];
+  const fallback = system.match(/no clear language[^)]*\), answer in ([^.]+)\./)?.[1];
+  const rule = always ? `always ${always}` : fallback ? `question, else ${fallback}` : null;
+  return `This is a test answer based on your notes [1].${rule ? ` (language: ${rule})` : ""}`;
 }

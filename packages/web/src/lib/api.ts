@@ -11,7 +11,7 @@ export interface UsageData {
 }
 
 export interface Folder { path: string; label: string }
-export interface Settings { folders: Folder[]; topK: number; topNotes: number; mode: "raw" | "compact"; defaultModel: string | null; watch: boolean; setupDone: boolean }
+export interface Settings { folders: Folder[]; topK: number; topNotes: number; mode: "raw" | "compact"; defaultModel: string | null; watch: boolean; setupDone: boolean; answerInUiLanguage: boolean }
 export interface IndexResult { files: number; added: number; removed: number; errors: { path: string; error: string }[] }
 export interface Status {
   embedder: string;

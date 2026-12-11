@@ -105,6 +105,8 @@
   "settings.topKHint": "Wie viele Notizabschnitte in den Prompt kommen (1–20)",
   "settings.topNotes": "Per Kurzfassung vorausgewählte Notizen",
   "settings.topNotesHint": "Kurzfassungen wählen diese Notizen zuerst, ihre Abschnitte bekommen einen Bonus (1–20)",
+  "settings.answerInUiLanguage": "Immer in der Sprache der Oberfläche antworten",
+  "settings.answerInUiLanguageHint": "Aus: Antworten und Inbox-Zusammenfassungen folgen der Sprache deiner Frage bzw. des Textes; die Oberflächensprache gilt nur, wenn diese Sprache unklar ist (ein Stichwort, Code, wenige Zeichen).",
   "settings.footer": "Einbettungen: {embedder} · {notes} Notizen · {sections} Abschnitte · {tokens} rohe Tokens",
   "settings.setupAgain": "Einrichtung erneut starten",
   "error.server": "Server nicht erreichbar. Läuft er (bun run start)?",

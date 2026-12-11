@@ -80,10 +80,13 @@ export function slugify(s: string): string {
 }
 
 /** Asks the model for folder, title, tags and a short summary. Nothing is written here. */
-export async function propose(text: string, hintTitle: string, folders: Folder[], providers: Providers, modelId: string, lang?: string): Promise<Proposal> {
+export async function propose(text: string, hintTitle: string, folders: Folder[], providers: Providers, modelId: string, lang?: string, opts: { alwaysUi?: boolean } = {}): Promise<Proposal> {
   const tree = folderTree(folders);
   if (!tree.length) throw new InboxError("no note folders configured");
-  const language = lang && isLang(lang) ? languageName(lang) : "the language of the text";
+  const ui = lang && isLang(lang) ? languageName(lang) : null;
+  // same rule as for answers: the language of the text, the UI language as fallback (or always, if set)
+  const language = ui && opts.alwaysUi ? ui
+    : `the language of the text${ui ? ` (if the text has no clear language, for example only a link, code or a few words: ${ui})` : ""}`;
   const system = `You file new information into a personal Markdown notes collection.
 Existing folders (choose exactly one of them):
 ${tree.map((t) => `- ${t}`).join("\n")}

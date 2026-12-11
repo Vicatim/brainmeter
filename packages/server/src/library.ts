@@ -16,6 +16,8 @@ export interface Settings {
   watch: boolean;
   /** The first-start setup was finished or skipped. */
   setupDone: boolean;
+  /** Answers (and inbox summaries) always in the UI language instead of the language of the question. */
+  answerInUiLanguage: boolean;
 }
 
 export type LibraryEvent =
@@ -25,7 +27,7 @@ export type LibraryEvent =
   | { type: "index-error"; folder: string; error: string }
   | { type: "settings"; settings: Settings };
 
-export const DEFAULT_SETTINGS: Settings = { folders: [], topK: 6, topNotes: 4, mode: "compact", defaultModel: null, watch: true, setupDone: false };
+export const DEFAULT_SETTINGS: Settings = { folders: [], topK: 6, topNotes: 4, mode: "compact", defaultModel: null, watch: true, setupDone: false, answerInUiLanguage: false };
 
 export class SettingsError extends Error {}
 
@@ -91,6 +93,7 @@ export class Library {
     if (patch.defaultModel !== undefined) next.defaultModel = patch.defaultModel || null;
     if (patch.watch !== undefined) next.watch = !!patch.watch;
     if (patch.setupDone !== undefined) next.setupDone = !!patch.setupDone;
+    if (patch.answerInUiLanguage !== undefined) next.answerInUiLanguage = !!patch.answerInUiLanguage;
     let added: Folder[] = [], removed: Folder[] = [];
     if (patch.folders) {
       const taken = new Set<string>();

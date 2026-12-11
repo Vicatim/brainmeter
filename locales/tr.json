@@ -105,6 +105,8 @@
   "settings.topKHint": "İsteme kaç not bölümü eklenecek (1–20)",
   "settings.topNotes": "Özetle önceden seçilen notlar",
   "settings.topNotesHint": "Özetler önce bu notları seçer, bölümleri öncelik kazanır (1–20)",
+  "settings.answerInUiLanguage": "Her zaman arayüz dilinde yanıtla",
+  "settings.answerInUiLanguageHint": "Kapalı: yanıtlar ve gelen kutusu özetleri sorunun veya metnin dilini izler; arayüz dili yalnızca bu dil belirsiz olduğunda kullanılır (bir anahtar kelime, kod, birkaç karakter).",
   "settings.footer": "Gömmeler: {embedder} · {notes} not · {sections} bölüm · {tokens} ham token",
   "settings.setupAgain": "Kurulumu yeniden başlat",
   "error.server": "Sunucuya ulaşılamıyor. Çalışıyor mu (bun run start)?",

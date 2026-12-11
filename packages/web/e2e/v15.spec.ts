@@ -87,3 +87,25 @@ test("right-to-left: Arabic mirrors the layout, English switches it back", async
   await page.getByLabel(/Language/).selectOption("en");
   await expect(html).toHaveAttribute("dir", "ltr");
 });
+
+test("answer language: the question's language by default, the interface language when set", async ({ page }) => {
+  await page.goto("/");
+  const ask = async (q: string) => {
+    await page.getByLabel("Question").fill(q);
+    await page.getByLabel("Question").press("Enter");
+  };
+  // the fake model echoes the language rule it was given
+  await ask("Which tram should I take in Lisbon?");
+  await expect(page.getByText("(language: question, else English)")).toBeVisible();
+  await page.getByRole("button", { name: "Settings" }).click();
+  const always = page.getByLabel("Always answer in the interface language");
+  await expect(always).not.toBeChecked();
+  await always.click(); // controlled: checked once the server saved it
+  await expect(always).toBeChecked();
+  await expect.poll(async () => (await (await page.request.get("/api/settings")).json()).answerInUiLanguage).toBe(true);
+  await page.getByRole("button", { name: "Chat" }).click();
+  await ask("When do I plant out tomatoes?");
+  await expect(page.getByText("(language: always English)")).toBeVisible();
+  // leave the shared test server as it was
+  await page.request.put("/api/settings", { data: { answerInUiLanguage: false } });
+});

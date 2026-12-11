@@ -46,7 +46,7 @@ Check the download against `SHA256SUMS.txt` from the same release if you like: `
 - **Desktop app for macOS, Windows and Linux** (Tauri): the server runs inside the app, bound to your computer only, and stops when you quit.
 - **Made for Obsidian vaults:** wiki links, embeds and callouts are understood, sources open the note in Obsidian, and an Obsidian plugin brings the chat into the sidebar.
 - **MCP server for coding agents:** Claude Code and other agents search your notes read-only, with a token line under every result.
-- **UI in English, German and Turkish**, and in any other language on demand: the connected model translates the missing texts once, they are stored locally and marked as machine-translated. Answers follow the UI language, whatever language the notes are in.
+- **UI in English, German and Turkish**, and in any other language on demand: the connected model translates the missing texts once, they are stored locally and marked as machine-translated. Right-to-left languages (Arabic, Hebrew, Persian, Urdu) mirror the layout. Answers come in the language of the question, whatever language the notes are in; the UI language is the fallback when a question has no clear language (a keyword, code), or always, if you turn on *Always answer in the interface language* in Settings. Inbox summaries follow the same rule.
 
 | Chat | Raw vs. compact |
 |---|---|

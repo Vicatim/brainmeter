@@ -155,6 +155,10 @@ export function SettingsPage({ onSetup }: { onSetup?: () => void }) {
           </div>
           <NumberField id="top-k" label={t("settings.topK")} hint={t("settings.topKHint")} value={settings.topK} min={1} max={20} onChange={(topK) => topK >= 1 && topK <= 20 && save({ topK })} />
           <NumberField id="top-notes" label={t("settings.topNotes")} hint={t("settings.topNotesHint")} value={settings.topNotes} min={1} max={20} onChange={(topNotes) => topNotes >= 1 && topNotes <= 20 && save({ topNotes })} />
+          <label className="flex items-start gap-2 text-sm">
+            <input type="checkbox" className="mt-1" checked={settings.answerInUiLanguage} onChange={(e) => save({ answerInUiLanguage: e.target.checked })} />
+            <span>{t("settings.answerInUiLanguage")}<span className="block text-xs text-muted-foreground">{t("settings.answerInUiLanguageHint")}</span></span>
+          </label>
         </CardContent>
       </Card>
 

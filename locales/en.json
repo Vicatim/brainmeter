@@ -105,6 +105,8 @@
   "settings.topKHint": "How many note sections go into the prompt (1–20)",
   "settings.topNotes": "Notes pre-selected by summary",
   "settings.topNotesHint": "Summaries pick these notes first; their sections get a bonus (1–20)",
+  "settings.answerInUiLanguage": "Always answer in the interface language",
+  "settings.answerInUiLanguageHint": "Off: answers and inbox summaries follow the language of your question or text; the interface language is only used when that language is unclear (a keyword, code, a few characters).",
   "settings.footer": "Embeddings: {embedder} · {notes} notes · {sections} sections · {tokens} raw tokens",
   "settings.setupAgain": "Run the setup again",
   "error.server": "Server not reachable. Is it running (bun run start)?",
