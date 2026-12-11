@@ -9,7 +9,23 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  # unit tests on every OS the desktop app is built for
+  unit:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.3
+      - run: bun install --frozen-lockfile
+      # same list as `bun run test`, without --env-file=/dev/null (CI has no .env, Windows no /dev/null)
+      - run: bun test packages/converter packages/server packages/mcp packages/obsidian
+
+  checks:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -17,7 +33,6 @@ jobs:
         with:
           bun-version: 1.4.3
       - run: bun install --frozen-lockfile
-      - run: bun run test
       - run: bun run typecheck
       - name: End-to-end tests (Playwright Chromium)
         run: |

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { cpSync, mkdirSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { Store, hashEmbedder, Library, createApp, type Providers } from "@brainmeter/server";
 import { BrainmeterClient, parseUIStream, tokenLine, vaultFile, type StreamEvent, type Usage } from "../src/client";
 
@@ -69,7 +69,7 @@ describe("against a brainmeter server", () => {
     const text = evs.filter((e) => e.type === "text").map((e) => (e as { delta: string }).delta).join("");
     expect(text).toBe("Take tram 28 [1].");
     const sources = (evs.find((e) => e.type === "sources") as { sources: { path: string; obsidian?: string }[] }).sources;
-    expect(vaultFile(sources[0] as never, vault.split("/").pop()!)).toBe("notes/travel/lisbon-trip.md");
+    expect(vaultFile(sources[0] as never, basename(vault))).toBe("notes/travel/lisbon-trip.md");
     const usage = (evs.find((e) => e.type === "usage") as { usage: Usage }).usage;
     expect(usage.usage.inputTokens).toBe(321);
     library.close();

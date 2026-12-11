@@ -1,7 +1,7 @@
 import { readdirSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
+import { join, relative, sep } from "node:path";
 
-/** All markdown files below root (skips dot folders and node_modules). */
+/** All markdown files below root (skips dot folders and node_modules), as "/"-separated paths on every OS. */
 export function listMarkdown(root: string): string[] {
   const out: string[] = [];
   const walk = (dir: string) => {
@@ -13,7 +13,7 @@ export function listMarkdown(root: string): string[] {
       let st;
       try { st = statSync(p); } catch { continue; }
       if (st.isDirectory()) walk(p);
-      else if (st.isFile() && name.toLowerCase().endsWith(".md")) out.push(relative(root, p));
+      else if (st.isFile() && name.toLowerCase().endsWith(".md")) out.push(relative(root, p).split(sep).join("/"));
     }
   };
   walk(root);

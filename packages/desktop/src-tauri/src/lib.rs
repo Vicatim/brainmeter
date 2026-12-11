@@ -47,30 +47,31 @@ fn healthy(port: u16) -> bool {
     matches!(s.read_exact(&mut buf), Ok(()) if &buf[9..12] == b"200")
 }
 
-/// GUI apps on macOS start without the login shell's PATH, so `claude`, `ollama`
-/// and friends would not be found. Add the usual install locations.
-fn extended_path() -> String {
-    let home = std::env::var("HOME").unwrap_or_default();
-    let mut parts: Vec<String> = std::env::var("PATH")
-        .unwrap_or_default()
-        .split(':')
-        .filter(|p| !p.is_empty())
-        .map(String::from)
-        .collect();
-    for extra in [
-        "/opt/homebrew/bin".to_string(),
-        "/usr/local/bin".to_string(),
-        format!("{home}/.local/bin"),
-        format!("{home}/.bun/bin"),
-        format!("{home}/.claude/local"),
-        "/usr/bin".to_string(),
-        "/bin".to_string(),
-    ] {
-        if !parts.contains(&extra) {
-            parts.push(extra);
+/// GUI apps start without the login shell's PATH (macOS Finder, Linux desktop launchers),
+/// so `claude`, `ollama` and friends would not be found. Add the usual install locations.
+fn extended_path() -> std::ffi::OsString {
+    let home = PathBuf::from(std::env::var_os(if cfg!(windows) { "USERPROFILE" } else { "HOME" }).unwrap_or_default());
+    let mut parts: Vec<PathBuf> = std::env::var_os("PATH")
+        .map(|p| std::env::split_paths(&p).filter(|p| !p.as_os_str().is_empty()).collect())
+        .unwrap_or_default();
+    let mut extra: Vec<PathBuf> = vec![home.join(".local").join("bin"), home.join(".bun").join("bin"), home.join(".claude").join("local")];
+    if cfg!(windows) {
+        if let Some(local) = std::env::var_os("LOCALAPPDATA").map(PathBuf::from) {
+            extra.push(local.join("Programs").join("Ollama"));
+        }
+        if let Some(roaming) = std::env::var_os("APPDATA").map(PathBuf::from) {
+            extra.push(roaming.join("npm"));
+        }
+    } else {
+        extra.splice(0..0, ["/opt/homebrew/bin", "/usr/local/bin"].map(PathBuf::from));
+        extra.extend(["/usr/bin", "/bin"].map(PathBuf::from));
+    }
+    for e in extra {
+        if !parts.contains(&e) {
+            parts.push(e);
         }
     }
-    parts.join(":")
+    std::env::join_paths(parts).unwrap_or_else(|_| std::env::var_os("PATH").unwrap_or_default())
 }
 
 fn sidecar_path() -> std::io::Result<PathBuf> {
@@ -89,8 +90,15 @@ fn start_server(app: &AppHandle, port: u16) -> Result<Child, String> {
     let log = File::create(logs.join("server.log")).map_err(|e| e.to_string())?;
     let log_err = log.try_clone().map_err(|e| e.to_string())?;
     let bin = sidecar_path().map_err(|e| e.to_string())?;
-    Command::new(&bin)
-        .current_dir(&data)
+    let mut cmd = Command::new(&bin);
+    #[cfg(windows)]
+    {
+        // no console window for the server next to the app
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        cmd.creation_flags(CREATE_NO_WINDOW);
+    }
+    cmd.current_dir(&data)
         .env("PORT", port.to_string())
         .env("HOST", "127.0.0.1")
         .env("NODE_ENV", "production")

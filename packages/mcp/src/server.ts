@@ -13,7 +13,7 @@ const pct = (part: number, whole: number) => (whole ? `${((1 - part / whole) * 1
  * token line: what this result costs, what the raw alternative would have cost.
  * Read-only: no tool writes notes.
  */
-export function createMcpServer({ store, embedder, library, version = "0.2.0" }: McpDeps): McpServer {
+export function createMcpServer({ store, embedder, library, version = "0.3.0" }: McpDeps): McpServer {
   const server = new McpServer(
     { name: "brainmeter", version },
     { instructions: "Search the user's Markdown notes. Prefer search_notes (compact sections with sources) over get_note; every result reports its token cost." },

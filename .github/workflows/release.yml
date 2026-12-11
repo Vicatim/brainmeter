@@ -1,8 +1,10 @@
-# On a version tag (v0.2.0, …): builds the macOS app for Apple silicon and Intel and the
-# Obsidian plugin, and creates a DRAFT GitHub release with the CHANGELOG section as notes.
-# A maintainer reviews the draft and publishes it.
+# On a version tag (v0.3.0, …): builds the desktop app for macOS (Apple silicon and Intel:
+# .dmg, .app.zip), Windows x64 (.msi, NSIS -setup.exe) and Linux x64 (.AppImage, .deb), plus
+# the Obsidian plugin, and creates a DRAFT GitHub release with the CHANGELOG section as notes.
+# A maintainer reviews the draft and publishes it. Windows and Linux builds are made by CI
+# only and have not been tested on real hardware yet.
 #
-# The app is not signed yet. Signing and notarization need an Apple Developer ID; add the
+# No build is signed yet (Windows SmartScreen warns, too). Signing and notarization need an Apple Developer ID; add the
 # secrets APPLE_CERTIFICATE, APPLE_CERTIFICATE_PASSWORD, APPLE_SIGNING_IDENTITY, APPLE_ID,
 # APPLE_PASSWORD and APPLE_TEAM_ID and pass them as env to the Tauri build step.
 name: Release
@@ -20,13 +22,30 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - target: aarch64-apple-darwin
+          - os: macos-latest
+            target: aarch64-apple-darwin
             bun: bun-darwin-arm64
-            arch: arm64
-          - target: x86_64-apple-darwin
+            name: macos-arm64
+            bundles: app,dmg
+          - os: macos-latest
+            target: x86_64-apple-darwin
             bun: bun-darwin-x64
-            arch: x64
-    runs-on: macos-latest
+            name: macos-x64
+            bundles: app,dmg
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            bun: bun-windows-x64
+            name: windows-x64
+            bundles: msi,nsis
+          - os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            bun: bun-linux-x64
+            name: linux-x64
+            bundles: appimage,deb
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
@@ -38,25 +57,41 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: packages/desktop/src-tauri
+      - name: Linux build dependencies (WebKitGTK and friends)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev patchelf file
       - run: bun install --frozen-lockfile
       - name: Sidecar and resources
         run: bun packages/desktop/scripts/prepare.ts
         env:
           TARGET_TRIPLE: ${{ matrix.target }}
           BUN_TARGET: ${{ matrix.bun }}
-      - name: Build app and dmg
+      - name: Build app and installers
         working-directory: packages/desktop/src-tauri
-        run: bunx @tauri-apps/cli@^2 build --target ${{ matrix.target }} --bundles app,dmg
+        run: bunx @tauri-apps/cli@^2 build --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
       - name: Collect
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           OUT=packages/desktop/src-tauri/target/${{ matrix.target }}/release/bundle
+          BASE="release/brainmeter-${VERSION}-${{ matrix.name }}"
           mkdir -p release
-          ditto -c -k --keepParent "$OUT/macos/brainmeter.app" "release/brainmeter-${VERSION}-macos-${{ matrix.arch }}.app.zip"
-          cp "$OUT"/dmg/*.dmg "release/brainmeter-${VERSION}-macos-${{ matrix.arch }}.dmg"
+          case "${{ runner.os }}" in
+            macOS)
+              ditto -c -k --keepParent "$OUT/macos/brainmeter.app" "$BASE.app.zip"
+              cp "$OUT"/dmg/*.dmg "$BASE.dmg" ;;
+            Windows)
+              cp "$OUT"/msi/*.msi "$BASE.msi"
+              cp "$OUT"/nsis/*-setup.exe "$BASE-setup.exe" ;;
+            Linux)
+              cp "$OUT"/appimage/*.AppImage "$BASE.AppImage"
+              cp "$OUT"/deb/*.deb "$BASE.deb" ;;
+          esac
+          ls -l release
       - uses: actions/upload-artifact@v4
         with:
-          name: desktop-${{ matrix.arch }}
+          name: desktop-${{ matrix.name }}
           path: release/*
 
   obsidian:

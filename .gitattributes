@@ -1,0 +1,6 @@
+# LF everywhere, also on Windows checkouts (tests compare converter output byte for byte)
+* text=auto eol=lf
+*.png binary
+*.gif binary
+*.ico binary
+*.icns binary

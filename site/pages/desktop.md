@@ -10,26 +10,38 @@ The desktop app is the same server and UI in a native window, built with [Tauri 
 - Closing the app stops the server. If the app crashes, the server notices and exits too.
 - Links in answers and `obsidian://` source links open in your browser or in Obsidian.
 
+## Platforms
+
+| Platform | Download | Status |
+|---|---|---|
+| macOS, Apple silicon | `.dmg`, `.app.zip` | tested |
+| macOS, Intel | `.dmg`, `.app.zip` | built by CI, same code as Apple silicon |
+| Windows x64 | `-setup.exe` (NSIS), `.msi` | built by CI, not yet tested on real hardware – feedback welcome |
+| Linux x64 | `.AppImage`, `.deb` | built by CI, not yet tested on real hardware – feedback welcome |
+
+The unit tests run on macOS, Windows and Linux for every change. If you try a Windows or Linux build, please [open an issue](https://github.com/Vicatim/brainmeter/issues) with your OS version and the server log, whether it worked or not.
+
 ## Where things are
 
-| What | Path (macOS) |
-|---|---|
-| Index, settings, translations | `~/Library/Application Support/dev.brainmeter.app/` |
-| Server log | `~/Library/Logs/dev.brainmeter.app/server.log` |
+| | Index, settings, translations | Server log |
+|---|---|---|
+| macOS | `~/Library/Application Support/dev.brainmeter.app/` | `~/Library/Logs/dev.brainmeter.app/server.log` |
+| Windows | `%APPDATA%\dev.brainmeter.app\` | `%LOCALAPPDATA%\dev.brainmeter.app\logs\server.log` |
+| Linux | `~/.local/share/dev.brainmeter.app/` | `~/.local/share/dev.brainmeter.app/logs/server.log` |
 
 To start over, quit the app and move the data folder away.
 
 ## Finding Claude Code and Ollama
 
-Apps started from the Finder do not get your shell's `PATH`. brainmeter adds the usual install folders (`/opt/homebrew/bin`, `/usr/local/bin`, `~/.local/bin`, `~/.bun/bin`), so `claude` and `ollama` are found in typical setups. If your model list says Claude Code is missing although it is installed, check where `claude` lives with `which claude`.
+Apps started from the Finder or a Linux desktop launcher do not get your shell's `PATH`. brainmeter adds the usual install folders (`/opt/homebrew/bin`, `/usr/local/bin`, `~/.local/bin`, `~/.bun/bin`; on Windows `%LOCALAPPDATA%\Programs\Ollama` and `%APPDATA%\npm`), so `claude` and `ollama` are found in typical setups. If your model list says Claude Code is missing although it is installed, check where `claude` lives with `which claude` (Windows: `where claude`).
 
 ## Build it yourself
 
-Requirements: Bun, Rust (stable) and the Tauri CLI (`cargo install tauri-cli`).
+Requirements: Bun, Rust (stable) and the Tauri CLI (`cargo install tauri-cli`). On Linux also the WebKitGTK packages from the [Tauri prerequisites](https://tauri.app/start/prerequisites/); on Windows the Microsoft C++ build tools.
 
 ```bash
 bun install
-bun run desktop        # → packages/desktop/src-tauri/target/release/bundle/macos/brainmeter.app
+bun run desktop        # macOS → packages/desktop/src-tauri/target/release/bundle/macos/brainmeter.app
 bun run desktop:dev    # debug build in a window
 ```
 
@@ -37,5 +49,6 @@ bun run desktop:dev    # debug build in a window
 
 ## Not yet
 
-- The app is not signed or notarized; macOS asks for confirmation on the first start.
-- Windows and Linux builds are possible with Tauri but not tested yet.
+- No build is signed or notarized; macOS and Windows ask for confirmation on the first start.
+- Windows and Linux builds come from CI and have not been tested on real hardware yet.
+- No ARM builds for Windows and Linux yet.

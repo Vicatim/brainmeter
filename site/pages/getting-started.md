@@ -2,11 +2,24 @@
 
 brainmeter runs on your computer. Your notes stay where they are; it only reads them and keeps its index in a local SQLite file.
 
-## Option 1: the desktop app (macOS)
+## Option 1: the desktop app
 
-1. Download `brainmeter-<version>-macos-arm64.app.zip` (Apple silicon) or `-x64` (Intel) from the [releases page](https://github.com/Vicatim/brainmeter/releases/latest).
-2. Unzip it and move `brainmeter.app` to *Applications*.
-3. The app is not signed yet, so macOS blocks the first start. Open it once, then click **Open Anyway** in *System Settings → Privacy & Security* (older macOS: right click → *Open*), or run `xattr -dr com.apple.quarantine /Applications/brainmeter.app`.
+Download the file for your system from the [releases page](https://github.com/Vicatim/brainmeter/releases/latest):
+
+| Platform | File | Status |
+|---|---|---|
+| macOS, Apple silicon | `brainmeter-<version>-macos-arm64.dmg` or `.app.zip` | tested |
+| macOS, Intel | `brainmeter-<version>-macos-x64.dmg` or `.app.zip` | built by CI, same code as Apple silicon |
+| Windows x64 | `brainmeter-<version>-windows-x64-setup.exe` or `.msi` | built by CI, not yet tested on real hardware – feedback welcome |
+| Linux x64 | `brainmeter-<version>-linux-x64.AppImage` or `.deb` | built by CI, not yet tested on real hardware – feedback welcome |
+
+None of the builds is signed yet, so the system asks before the first start:
+
+- **macOS:** open the app once, then click **Open Anyway** in *System Settings → Privacy & Security* (older macOS: right click → *Open*), or run `xattr -dr com.apple.quarantine /Applications/brainmeter.app`.
+- **Windows:** SmartScreen warns about an unknown publisher; click *More info → Run anyway*. The app uses the WebView2 runtime that Windows 10 and 11 normally have.
+- **Linux:** `chmod +x brainmeter-*.AppImage` and start it, or `sudo apt install ./brainmeter-*.deb`.
+
+Tried it on Windows or Linux? Please [open an issue](https://github.com/Vicatim/brainmeter/issues) and say whether it worked.
 
 The first start walks you through four steps: pick a notes folder (or the bundled examples), pick a model and test it, watch the first index build, and start with three questions taken from your own notes. Details: [Desktop app](desktop.md).
 

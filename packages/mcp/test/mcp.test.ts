@@ -65,9 +65,12 @@ describe("mcp tools (in memory)", () => {
   });
 });
 
+// an empty env file, so a developer's .env never leaks into the test (no /dev/null on Windows)
+const devNull = process.platform === "win32" ? "NUL" : "/dev/null";
+
 test("stdio: the real entry point answers over stdin/stdout, logs only to stderr", async () => {
   const env = { ...process.env, NOTES_DIR: EX, BRAIN_DB: ":memory:", EMBEDDER: "hash" } as Record<string, string>;
-  const transport = new StdioClientTransport({ command: process.execPath, args: ["--env-file=/dev/null", join(import.meta.dir, "../src/main.ts")], env, stderr: "pipe" });
+  const transport = new StdioClientTransport({ command: process.execPath, args: [`--env-file=${devNull}`, join(import.meta.dir, "../src/main.ts")], env, stderr: "pipe" });
   const client = new Client({ name: "stdio-test", version: "1" });
   await client.connect(transport);
   const r = await client.callTool({ name: "token_stats", arguments: {} });

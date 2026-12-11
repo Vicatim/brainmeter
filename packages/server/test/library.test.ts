@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { mkdtempSync, mkdirSync, writeFileSync, cpSync, existsSync, readFileSync, appendFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { watch } from "node:fs";
 import { Store, hashEmbedder, Library, labelFor, createApp, type Providers, type LibraryEvent } from "../src/index";
 
@@ -184,7 +184,7 @@ describe("Obsidian vaults", () => {
     await lib.update({ folders: [join(vault, "Garden Notes"), plain] });
     const [sub, other] = lib.settings.folders;
     const url = lib.obsidianUrl(`${sub!.label}/Compost heap.md`)!;
-    const name = vault.split("/").pop()!;
+    const name = basename(vault);
     expect(url).toBe(`obsidian://open?vault=${encodeURIComponent(name)}&file=${encodeURIComponent("Garden Notes/Compost heap.md")}`);
     expect(lib.obsidianUrl(`${other!.label}/a.md`)).toBeUndefined();
     expect(lib.status().folders.map((f) => f.vault)).toEqual([name, null]);

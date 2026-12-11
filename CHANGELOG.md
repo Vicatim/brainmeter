@@ -2,6 +2,23 @@
 
 All notable changes to this project. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-11
+
+Windows and Linux builds.
+
+### Desktop app
+- Release builds for Windows x64 (NSIS `-setup.exe`, `.msi`) and Linux x64 (`.AppImage`, `.deb`) next to macOS; the server sidecar is compiled per platform (`bun-windows-x64`, `bun-linux-x64`).
+- Platform status: macOS tested; Windows and Linux built by CI, not yet tested on real hardware (feedback welcome).
+- The app's `PATH` is built per platform (Windows: `;` separator, Ollama and npm folders); on Windows the server starts without a console window.
+
+### Cross-platform
+- Note paths are `/`-separated on every OS (also on Windows), so ids, sources and Obsidian links stay the same.
+- `.gitattributes` keeps LF line endings on Windows checkouts.
+- CI runs the unit tests on Ubuntu, macOS and Windows; types, end-to-end tests, plugin and site build on Ubuntu.
+
+### Documentation
+- Download tables with platform status in the README, on the getting-started and desktop pages; data and log folders for all three systems.
+
 ## [0.2.0] - 2026-12-11
 
 Desktop app, Obsidian support and release builds.
@@ -58,5 +75,6 @@ First public release.
 ### MCP (`packages/mcp`)
 - Read-only MCP server (stdio) over the same index: `search_notes`, `get_note`, `list_notes`, `token_stats`, each result with a token line.
 
+[0.3.0]: https://github.com/Vicatim/brainmeter/releases/tag/v0.3.0
 [0.2.0]: https://github.com/Vicatim/brainmeter/releases/tag/v0.2.0
 [0.1.0]: https://github.com/Vicatim/brainmeter/releases/tag/v0.1.0

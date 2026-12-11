@@ -1,6 +1,6 @@
 # brainmeter
 
-[![Release](https://img.shields.io/badge/release-v0.2.0-blue)](https://github.com/Vicatim/brainmeter/releases/tag/v0.2.0) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE) [![Changelog](https://img.shields.io/badge/changelog-0.2.0-lightgrey)](CHANGELOG.md)
+[![Release](https://img.shields.io/badge/release-v0.3.0-blue)](https://github.com/Vicatim/brainmeter/releases/tag/v0.3.0) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE) [![Changelog](https://img.shields.io/badge/changelog-0.3.0-lightgrey)](CHANGELOG.md)
 
 Ask questions to your own Markdown notes with a local or online model, and see what every answer costs in tokens.
 
@@ -12,17 +12,23 @@ Most "chat with your notes" tools hide what they send to the model. This one sho
 
 ## Download
 
-| | File (on the [releases page](https://github.com/Vicatim/brainmeter/releases/latest)) |
-|---|---|
-| macOS, Apple silicon | `brainmeter-<version>-macos-arm64.dmg` or `.app.zip` |
-| macOS, Intel | `brainmeter-<version>-macos-x64.dmg` or `.app.zip` |
-| Obsidian plugin | `brainmeter-obsidian-<version>.zip` (or `main.js`, `manifest.json`, `styles.css`) |
-| From source | see [Quick start](#quick-start); runs anywhere Bun runs |
+| Platform | File (on the [releases page](https://github.com/Vicatim/brainmeter/releases/latest)) | Status |
+|---|---|---|
+| macOS, Apple silicon | `brainmeter-<version>-macos-arm64.dmg` or `.app.zip` | tested |
+| macOS, Intel | `brainmeter-<version>-macos-x64.dmg` or `.app.zip` | built by CI, same code as Apple silicon |
+| Windows x64 | `brainmeter-<version>-windows-x64-setup.exe` or `.msi` | built by CI, not yet tested on real hardware – feedback welcome |
+| Linux x64 | `brainmeter-<version>-linux-x64.AppImage` or `.deb` | built by CI, not yet tested on real hardware – feedback welcome |
+| Obsidian plugin | `brainmeter-obsidian-<version>.zip` (or `main.js`, `manifest.json`, `styles.css`) | tested |
+| From source | see [Quick start](#quick-start); runs anywhere Bun runs | unit tests run on macOS, Windows and Linux |
+
+If you try the Windows or Linux build, please [open an issue](https://github.com/Vicatim/brainmeter/issues) whether it worked, with your OS version (and the server log, see [Desktop app](#desktop-app)).
 
 **The macOS app is not signed yet**, so Gatekeeper blocks the first start ("brainmeter cannot be opened" or "is damaged"). Either:
 
 - open it once, then go to *System Settings → Privacy & Security* and click **Open Anyway** (on older macOS: right click the app → *Open*), or
 - remove the download flag in Terminal: `xattr -dr com.apple.quarantine /Applications/brainmeter.app`
+
+**On Windows**, SmartScreen may warn about an unknown publisher: click *More info → Run anyway*. The app needs the WebView2 runtime, which Windows 10 and 11 normally have; the installer fetches it otherwise. **On Linux**, make the AppImage executable (`chmod +x brainmeter-*.AppImage`) or install the `.deb` with `sudo apt install ./brainmeter-*.deb`.
 
 Check the download against `SHA256SUMS.txt` from the same release if you like: `shasum -a 256 -c SHA256SUMS.txt --ignore-missing`.
 
@@ -37,7 +43,7 @@ Check the download against `SHA256SUMS.txt` from the same release if you like: `
 - **Settings in the UI:** folders, default model, default context format, sections per question. Errors (missing folder, unreadable file, model down) are shown where they happen instead of failing silently.
 - **Guided first start:** pick a notes folder (or the bundled examples), pick a model and test the connection, watch the first index build, start with three questions taken from your own notes.
 - **Inbox for new information:** paste text, drop a Markdown/text/PDF file or enter a link. The model suggests folder, title, tags and a summary; you edit them and see the exact file before anything is written. Saving only ever creates a new file, never overwrites one.
-- **Desktop app for macOS** (Tauri): the server runs inside the app, bound to your computer only, and stops when you quit.
+- **Desktop app for macOS, Windows and Linux** (Tauri): the server runs inside the app, bound to your computer only, and stops when you quit.
 - **Made for Obsidian vaults:** wiki links, embeds and callouts are understood, sources open the note in Obsidian, and an Obsidian plugin brings the chat into the sidebar.
 - **MCP server for coding agents:** Claude Code and other agents search your notes read-only, with a token line under every result.
 - **UI in English, German and Turkish**, and in any other language on demand: the connected model translates the missing texts once, they are stored locally and marked as machine-translated. Answers follow the UI language, whatever language the notes are in.
@@ -78,16 +84,22 @@ bun run start                     # builds the UI and serves everything on http:
 
 Without any model setup the server still starts: search uses an offline hashing embedder, and the model list shows what is missing.
 
-### Desktop app (macOS)
+### Desktop app
 
-`packages/desktop` wraps the same server and UI in a [Tauri 2](https://tauri.app) window. The server is compiled into a single binary (`bun build --compile`) and started as a sidecar on port 8787 (another free port if that is taken), bound to `127.0.0.1`. Index, settings and translations live in the app's data folder (`~/Library/Application Support/dev.brainmeter.app`), the server log in `~/Library/Logs/dev.brainmeter.app/server.log`. Closing the app stops the server.
+`packages/desktop` wraps the same server and UI in a [Tauri 2](https://tauri.app) window. The server is compiled into a single binary (`bun build --compile`) and started as a sidecar on port 8787 (another free port if that is taken), bound to `127.0.0.1`. Index, settings and translations live in the app's data folder, the server log next to it (`server.log`). Closing the app stops the server.
+
+| | Data | Server log |
+|---|---|---|
+| macOS | `~/Library/Application Support/dev.brainmeter.app` | `~/Library/Logs/dev.brainmeter.app/server.log` |
+| Windows | `%APPDATA%\dev.brainmeter.app` | `%LOCALAPPDATA%\dev.brainmeter.app\logs\server.log` |
+| Linux | `~/.local/share/dev.brainmeter.app` | `~/.local/share/dev.brainmeter.app/logs/server.log` |
 
 ```bash
-bun run desktop       # needs Rust; builds packages/desktop/src-tauri/target/release/bundle/macos/brainmeter.app
+bun run desktop       # needs Rust; on macOS builds packages/desktop/src-tauri/target/release/bundle/macos/brainmeter.app
 bun run desktop:dev   # same, as a debug build in a window
 ```
 
-The app adds the usual install folders (`/opt/homebrew/bin`, `/usr/local/bin`, `~/.local/bin`, `~/.bun/bin`) to its `PATH`, so it finds `claude` and `ollama` even though apps started from Finder have no shell `PATH`. The build is not signed yet; see [Download](#download) for the first start.
+The app adds the usual install folders (`/opt/homebrew/bin`, `/usr/local/bin`, `~/.local/bin`, `~/.bun/bin`; on Windows also the Ollama and npm folders) to its `PATH`, so it finds `claude` and `ollama` even though apps started from Finder or a desktop launcher have no shell `PATH`. The build is not signed yet; see [Download](#download) for the first start.
 
 ### Obsidian
 
@@ -190,7 +202,7 @@ bun run server      # API with watch mode
 bun run web         # Vite dev server on :5173 (proxies /api)
 ```
 
-Releases: `bun scripts/version.ts <x.y.z>` sets the version everywhere, add a `CHANGELOG.md` section, commit, tag `v<x.y.z>` and push the tag. The release workflow builds the macOS app (Apple silicon and Intel) and the Obsidian plugin and drafts a GitHub release; the app is not signed yet.
+Releases: `bun scripts/version.ts <x.y.z>` sets the version everywhere, add a `CHANGELOG.md` section, commit, tag `v<x.y.z>` and push the tag. The release workflow builds the desktop app for macOS (Apple silicon and Intel), Windows x64 and Linux x64 plus the Obsidian plugin and drafts a GitHub release; no build is signed yet.
 
 The demo GIF is recorded with `bun packages/web/scripts/demo.ts` against a server that holds only the example notes (needs Chrome and ffmpeg).
 
