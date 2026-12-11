@@ -1,7 +1,7 @@
 import { Database } from "bun:sqlite";
 import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { listMarkdown } from "@second-brain/converter";
+import { listMarkdown } from "@brainmeter/converter";
 import { prepareNote } from "./chunk";
 import type { Embedder } from "./embed";
 

@@ -1,5 +1,5 @@
 {
-  "app.title": "Second Brain",
+  "app.title": "brainmeter",
   "app.tagline": "Frag deine Notizen · sieh jedes Token",
   "nav.chat": "Chat",
   "nav.inbox": "Eingang",
@@ -114,7 +114,7 @@
   "model.reasonNotPulled": "nicht installiert: ollama pull {model}",
   "model.reasonNoKey": "ANTHROPIC_API_KEY nicht gesetzt",
   "model.reasonNoClaude": "Claude Code nicht gefunden (claude)",
-  "setup.title": "Willkommen bei Second Brain",
+  "setup.title": "Willkommen bei brainmeter",
   "setup.intro": "Vier kurze Schritte: Notizen wählen, Modell wählen, Index bauen, erste Frage stellen.",
   "setup.skip": "Einrichtung überspringen",
   "setup.step": "Schritt {n} von {total}",

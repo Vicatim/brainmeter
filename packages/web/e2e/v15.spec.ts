@@ -40,7 +40,7 @@ test("language: German UI, answers follow it, other languages get translated onc
 test("setup wizard: folder, model test, index, suggestions", async ({ page }) => {
   await page.request.put("/api/settings", { data: { setupDone: false } });
   await page.goto("/");
-  await expect(page.getByText("Welcome to Second Brain")).toBeVisible();
+  await expect(page.getByText("Welcome to brainmeter")).toBeVisible();
   await expect(page.getByText(/Added: notes/)).toBeVisible();
   await page.getByRole("button", { name: "Next" }).click();
   await page.getByRole("button", { name: "Test connection" }).click();

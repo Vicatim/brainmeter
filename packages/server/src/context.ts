@@ -1,4 +1,4 @@
-import { countTokens } from "@second-brain/converter";
+import { countTokens } from "@brainmeter/converter";
 import type { SearchResult } from "./search";
 import type { Store } from "./store";
 

@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { createUIMessageStream, createUIMessageStreamResponse } from "ai";
-import { countTokens } from "@second-brain/converter";
+import { countTokens } from "@brainmeter/converter";
 import type { Store } from "./store";
 import type { Embedder } from "./embed";
 import { estimateUsage, type ChatMessage, type Providers } from "./providers";

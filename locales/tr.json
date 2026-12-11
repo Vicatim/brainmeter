@@ -1,5 +1,5 @@
 {
-  "app.title": "Second Brain",
+  "app.title": "brainmeter",
   "app.tagline": "Notlarına sor · her token'ı gör",
   "nav.chat": "Sohbet",
   "nav.inbox": "Gelen kutusu",
@@ -114,7 +114,7 @@
   "model.reasonNotPulled": "yüklü değil: ollama pull {model}",
   "model.reasonNoKey": "ANTHROPIC_API_KEY ayarlanmadı",
   "model.reasonNoClaude": "Claude Code bulunamadı (claude)",
-  "setup.title": "Second Brain'e hoş geldin",
+  "setup.title": "brainmeter'a hoş geldin",
   "setup.intro": "Dört kısa adım: notlarını seç, bir model seç, dizini oluştur, ilk sorunu sor.",
   "setup.skip": "Kurulumu atla",
   "setup.step": "Adım {n} / {total}",

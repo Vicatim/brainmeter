@@ -1,4 +1,4 @@
-import { convertNote, countTokens, summarize, splitFrontmatter, segment } from "@second-brain/converter";
+import { convertNote, countTokens, summarize, splitFrontmatter, segment } from "@brainmeter/converter";
 
 export interface Chunk { heading: string; raw: string; compact: string; rawTokens: number; compactTokens: number }
 export interface PreparedNote {

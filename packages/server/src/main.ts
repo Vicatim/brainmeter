@@ -65,4 +65,4 @@ if (existsSync(webDist)) {
 process.on("SIGINT", () => { library.close(); process.exit(0); });
 
 export default { port: cfg.port, fetch: app.fetch, idleTimeout: 120 };
-console.log(`second-brain server on http://localhost:${cfg.port} (default model ${defaultModel})`);
+console.log(`brainmeter server on http://localhost:${cfg.port} (default model ${defaultModel})`);

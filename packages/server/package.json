@@ -1,5 +1,5 @@
 {
-  "name": "@second-brain/server",
+  "name": "@brainmeter/server",
   "version": "0.1.0",
   "type": "module",
   "license": "MIT",
@@ -10,7 +10,7 @@
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.119",
     "@ai-sdk/openai-compatible": "^3.0.104",
-    "@second-brain/converter": "workspace:*",
+    "@brainmeter/converter": "workspace:*",
     "ai": "^7.1.4",
     "hono": "^5.0.1",
     "ollama-ai-provider-v2": "^4.1.0",

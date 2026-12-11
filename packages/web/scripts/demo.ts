@@ -16,7 +16,8 @@ const out = resolve(arg("--out", "../../docs/demo.gif"));
 const frameDir = mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), "brain-demo-"));
 
 const browser = await chromium.launch({ channel: process.env.PW_CHANNEL ?? "chrome" });
-const context = await browser.newContext({ viewport: { width: 1200, height: 720 } });
+const context = await browser.newContext({ viewport: { width: 1200, height: 720 }, locale: "en-US" });
+const shots = resolve(arg("--shots", "../../docs/screenshots"));
 const page = await context.newPage();
 
 // Frames via the Chrome DevTools screencast (no Playwright ffmpeg download needed).
@@ -47,6 +48,7 @@ await page.getByLabel("Question").pressSequentially("How can I make SQLite bulk 
 await page.getByLabel("Question").press("Enter");
 await done();
 await pause(2500);
+await page.screenshot({ path: join(shots, "chat.png") });
 await page.getByRole("button", { name: "Raw vs. compact" }).click();
 await pause(1200);
 await page.getByRole("button", { name: /Sourdough bread/ }).click();
@@ -54,6 +56,7 @@ await pause(1800);
 await page.getByLabel("Question to measure").pressSequentially("How do Docker volumes work?", { delay: 35 });
 await page.getByRole("button", { name: "Measure" }).click();
 await pause(2500);
+await page.screenshot({ path: join(shots, "compare.png") });
 await cdp.send("Page.stopScreencast");
 await context.close();
 await browser.close();

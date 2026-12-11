@@ -42,7 +42,7 @@ export async function extract(input: { text?: string; url?: string; file?: { nam
     let u: URL;
     try { u = new URL(input.url); } catch { throw new InboxError("invalid link"); }
     if (u.protocol !== "https:" && u.protocol !== "http:") throw new InboxError("only http(s) links");
-    const r = await fetcher(u, { signal: AbortSignal.timeout(15_000), headers: { "user-agent": "second-brain/0.1 (+notes inbox)" } });
+    const r = await fetcher(u, { signal: AbortSignal.timeout(15_000), headers: { "user-agent": "brainmeter/0.1 (+notes inbox)" } });
     if (!r.ok) throw new InboxError(`link returned HTTP ${r.status}`);
     const type = r.headers.get("content-type") ?? "";
     if (type.includes("pdf")) return extract({ file: { name: "page.pdf", base64: Buffer.from(await r.arrayBuffer()).toString("base64") } });

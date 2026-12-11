@@ -1,6 +1,6 @@
 # Notes for coding agents
 
-Second Brain: ask questions to Markdown notes with local or online models and show the tokens of every answer. Bun workspace, MIT.
+brainmeter: ask questions to Markdown notes with local or online models and show the tokens of every answer. Bun workspace, MIT.
 
 ## Layout
 - `packages/converter`: compact format (TOON frontmatter/tables, slim Markdown), summaries, token counter, `brain` CLI.

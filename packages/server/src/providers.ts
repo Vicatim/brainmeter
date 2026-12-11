@@ -2,7 +2,7 @@ import { streamText, type LanguageModel } from "ai";
 import { createOllama } from "ollama-ai-provider-v2";
 import { createAnthropic } from "@ai-sdk/anthropic";
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
-import { countTokens } from "@second-brain/converter";
+import { countTokens } from "@brainmeter/converter";
 import { streamClaudeCli } from "./claude-cli";
 import type { Config } from "./config";
 

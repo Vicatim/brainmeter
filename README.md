@@ -1,4 +1,4 @@
-# Second Brain
+# brainmeter
 
 Ask questions to your own Markdown notes with a local or online model, and see what every answer costs in tokens.
 
