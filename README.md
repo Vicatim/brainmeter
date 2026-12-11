@@ -79,8 +79,10 @@ bun install
 cp .env.example .env              # set NOTES_DIR to your notes folder
 ollama pull nomic-embed-text      # embeddings (optional, falls back to keyword hashing)
 ollama pull qwen3:4b              # a small local chat model (optional)
-bun run start                     # builds the UI and serves everything on http://localhost:8787
+bun run start                     # builds the UI and serves everything on http://127.0.0.1:8787
 ```
+
+The server listens on `127.0.0.1` only, so nothing else on your network can reach it. It has no login; to open it to a network you trust (another device, a home server), set `HOST=0.0.0.0` in `.env`, and never expose it to the internet.
 
 Without any model setup the server still starts: search uses an offline hashing embedder, and the model list shows what is missing.
 

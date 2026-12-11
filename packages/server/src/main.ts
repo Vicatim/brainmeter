@@ -51,6 +51,6 @@ if (process.env.BRAIN_EXIT_WITH_STDIN === "1") {
   process.stdin.resume();
 }
 
-// HOST=127.0.0.1 keeps the server local (the desktop app sets it).
-export default { port: cfg.port, hostname: process.env.HOST || undefined, fetch: app.fetch, idleTimeout: 120 };
-console.log(`brainmeter server on http://localhost:${cfg.port} (default model ${defaultModel})`);
+// Listens on 127.0.0.1 unless HOST says otherwise: there is no login, so the network is opt-in.
+export default { port: cfg.port, hostname: cfg.host, fetch: app.fetch, idleTimeout: 120 };
+console.log(`brainmeter server on http://${cfg.host === "0.0.0.0" || cfg.host === "::" ? "localhost" : cfg.host}:${cfg.port} (default model ${defaultModel})${cfg.host === "127.0.0.1" || cfg.host === "localhost" || cfg.host === "::1" ? "" : ` · reachable from the network (HOST=${cfg.host}), no login`}`);

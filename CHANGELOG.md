@@ -4,7 +4,10 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 
 ## [0.3.1] - 2026-12-11
 
-Answer language and right-to-left layout.
+Answer language, right-to-left layout, and the server listens on this computer only by default.
+
+### Security
+- The server listens on `127.0.0.1` by default (before: all interfaces). It has no login, so the network is now opt-in: `HOST=0.0.0.0` opens it. The desktop app already bound to `127.0.0.1`. A test starts the real server and checks that it is not reachable via the computer's network address.
 
 ### Answer language
 - Answers come in the language of the question by default; the UI language is only the fallback when the question has no clear language (a keyword, a name, code, a few characters).

@@ -3,7 +3,8 @@ import { cpSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-const PORT = 8790;
+// E2E_PORT when 8790 is taken by something else
+const PORT = Number(process.env.E2E_PORT || 8790);
 // The inbox writes files: the test server works on a throwaway copy of the example notes.
 const notes = mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), "brain-e2e-"));
 cpSync(join(import.meta.dirname, "../../examples/notes"), join(notes, "notes"), { recursive: true });

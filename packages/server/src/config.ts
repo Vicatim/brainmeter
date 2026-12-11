@@ -2,6 +2,8 @@ import { fileURLToPath } from "node:url";
 
 export interface Config {
   port: number;
+  /** Interface to listen on. Default 127.0.0.1 (this computer only); HOST=0.0.0.0 opens it to the network. */
+  host: string;
   dbPath: string;
   /** NOTES_DIR, comma separated: seeds the folder list on first start. */
   notesDirs: string[];
@@ -28,6 +30,7 @@ export function loadConfig(input: Record<string, string | undefined> = process.e
   try { prices = env.MODEL_PRICES ? JSON.parse(env.MODEL_PRICES) : {}; } catch { /* ignore */ }
   return {
     port: Number(env.PORT ?? 8787),
+    host: env.HOST ?? "127.0.0.1",
     // default: <repo>/data/brain.sqlite, independent of the working directory (the MCP server starts elsewhere)
     dbPath: env.BRAIN_DB ?? fileURLToPath(new URL("../../../data/brain.sqlite", import.meta.url)),
     notesDirs: (env.NOTES_DIR ?? "").split(",").map((s) => s.trim()).filter(Boolean),

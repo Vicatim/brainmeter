@@ -31,10 +31,12 @@ Requirements: [Bun](https://bun.sh) 1.4 or newer.
 git clone https://github.com/Vicatim/brainmeter.git && cd brainmeter
 bun install
 cp .env.example .env              # optional: NOTES_DIR, API keys
-bun run start                     # builds the UI and serves everything on http://localhost:8787
+bun run start                     # builds the UI and serves everything on http://127.0.0.1:8787
 ```
 
-Open <http://localhost:8787>. Without any model setup the server still starts: search falls back to an offline keyword embedder and the model list shows what is missing.
+Open <http://127.0.0.1:8787>. The server listens on `127.0.0.1` only, so nothing else on your network can reach it. It has no login; to open it to a network you trust (another device, a home server), set `HOST=0.0.0.0` in `.env`, and never expose it to the internet.
+
+Without any model setup the server still starts: search falls back to an offline keyword embedder and the model list shows what is missing.
 
 ## Get a model
 
