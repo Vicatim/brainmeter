@@ -92,6 +92,7 @@ export function SettingsPage({ onSetup }: { onSetup?: () => void }) {
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2 font-medium">
                     {f.label}
+                    {f.vault && <Badge variant="outline">{t("settings.obsidianVault", { name: f.vault })}</Badge>}
                     {status.indexing.includes(f.label) && (
                       <Badge variant="secondary">
                         <Loader2 className="mr-1 size-3 animate-spin" />

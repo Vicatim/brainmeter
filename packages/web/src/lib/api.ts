@@ -2,7 +2,7 @@ export interface ModelInfo { id: string; provider: string; label: string; availa
 export interface NoteRow { id: number; path: string; title: string; summary: string; raw_tokens: number; compact_tokens: number; summary_tokens: number }
 export interface NoteDetail extends NoteRow { raw: string; compact: string }
 export interface Stats { notes: number; chunks: number; raw_tokens: number; compact_tokens: number; summary_tokens: number }
-export interface Source { id: string; noteId: number; path: string; title: string; heading: string; score: number }
+export interface Source { id: string; noteId: number; path: string; title: string; heading: string; score: number; obsidian?: string }
 export interface UsageData {
   model: string;
   mode: "raw" | "compact";
@@ -18,7 +18,7 @@ export interface Status {
   indexing: string[];
   progress?: Record<string, { done: number; total: number }>;
   lastRun: { at: string; folder: string; result?: IndexResult; error?: string } | null;
-  folders: (Folder & { notes: number; watching: boolean })[];
+  folders: (Folder & { notes: number; watching: boolean; vault: string | null })[];
   stats: Stats;
 }
 

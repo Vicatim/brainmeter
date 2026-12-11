@@ -1,7 +1,7 @@
 import { ThreadPrimitive, ComposerPrimitive, MessagePrimitive, ActionBarPrimitive, ErrorPrimitive, useAuiState } from "@assistant-ui/react";
 import { MarkdownTextPrimitive } from "@assistant-ui/react-markdown";
 import remarkGfm from "remark-gfm";
-import { ArrowUp, Copy, Square, FileText, Loader2 } from "lucide-react";
+import { ArrowUp, Copy, Square, FileText, Loader2, ExternalLink } from "lucide-react";
 import type { DataMessagePartProps } from "@assistant-ui/react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -16,13 +16,20 @@ function SourcesPart({ data }: DataMessagePartProps<Source[]>) {
   if (!data?.length) return null;
   return (
     <div className="mt-2 flex flex-wrap gap-1.5" aria-label={t("thread.sources")}>
-      {data.map((s: Source) => (
-        <span key={s.id} title={`${s.path} · similarity ${s.score}`} className="inline-flex items-center gap-1 rounded-md border bg-muted/60 px-2 py-0.5 text-xs text-muted-foreground">
-          <FileText className="size-3" />
-          <span className="font-medium text-foreground">[{s.id}]</span>
-          {s.title}{s.heading && s.heading !== s.title ? ` › ${s.heading}` : ""}
-        </span>
-      ))}
+      {data.map((s: Source) => {
+        const cls = "inline-flex items-center gap-1 rounded-md border bg-muted/60 px-2 py-0.5 text-xs text-muted-foreground";
+        const inner = (
+          <>
+            <FileText className="size-3" />
+            <span className="font-medium text-foreground">[{s.id}]</span>
+            {s.title}{s.heading && s.heading !== s.title ? ` › ${s.heading}` : ""}
+            {s.obsidian && <ExternalLink className="size-3" />}
+          </>
+        );
+        return s.obsidian
+          ? <a key={s.id} href={s.obsidian} title={`${t("thread.openInObsidian")}: ${s.path}`} className={`${cls} hover:bg-muted hover:text-foreground`}>{inner}</a>
+          : <span key={s.id} title={`${s.path} · similarity ${s.score}`} className={cls}>{inner}</span>;
+      })}
     </div>
   );
 }

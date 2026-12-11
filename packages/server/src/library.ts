@@ -1,5 +1,5 @@
 import { existsSync, mkdirSync, readFileSync, statSync, watch, writeFileSync, type FSWatcher } from "node:fs";
-import { basename, dirname, resolve } from "node:path";
+import { basename, dirname, join, relative, resolve } from "node:path";
 import type { Embedder } from "./embed";
 import type { IndexResult, Store } from "./store";
 import type { Mode } from "./context";
@@ -47,6 +47,7 @@ export class Library {
   private poller: ReturnType<typeof setInterval> | null = null;
   private timers = new Map<string, ReturnType<typeof setTimeout>>();
   private queue: Promise<unknown> = Promise.resolve();
+  private vaults = new Map<string, string | null>();
   private listeners = new Set<(e: LibraryEvent) => void>();
   indexing = new Set<string>();
   progress = new Map<string, { done: number; total: number }>();
@@ -110,6 +111,7 @@ export class Library {
       next.folders = folders;
     }
     this.settings = next;
+    this.vaults.clear();
     this.save();
     for (const f of removed) { this.unwatch(f); this.store.removePrefix(f.label); }
     this.emit({ type: "settings", settings: this.settings });
@@ -205,6 +207,31 @@ export class Library {
   /** Resolves when all queued index runs are finished (for tests and the CLI). */
   idle() { return this.queue.then(() => undefined, () => undefined); }
 
+  /** Obsidian vault root of a folder: the folder itself or a parent that has `.obsidian/`. */
+  vaultRoot(folder: Folder): string | null {
+    if (!this.vaults.has(folder.path)) {
+      let dir = folder.path, found: string | null = null;
+      for (;;) {
+        if (existsSync(join(dir, ".obsidian"))) { found = dir; break; }
+        const up = dirname(dir);
+        if (up === dir) break;
+        dir = up;
+      }
+      this.vaults.set(folder.path, found);
+    }
+    return this.vaults.get(folder.path) ?? null;
+  }
+
+  /** `obsidian://open` link for an indexed path ("<label>/<file>.md"), if its folder lies in a vault. */
+  obsidianUrl(path: string): string | undefined {
+    const slash = path.indexOf("/");
+    const folder = this.settings.folders.find((f) => f.label === path.slice(0, slash));
+    const root = folder && this.vaultRoot(folder);
+    if (!folder || !root) return undefined;
+    const file = relative(root, join(folder.path, path.slice(slash + 1))).split("\\").join("/");
+    return `obsidian://open?vault=${encodeURIComponent(basename(root))}&file=${encodeURIComponent(file)}`;
+  }
+
   status() {
     const counts = new Map<string, number>();
     for (const n of this.store.notes()) { const l = n.path.split("/")[0]!; counts.set(l, (counts.get(l) ?? 0) + 1); }
@@ -213,7 +240,7 @@ export class Library {
       indexing: [...this.indexing],
       progress: Object.fromEntries(this.progress),
       lastRun: this.lastRun,
-      folders: this.settings.folders.map((f) => ({ ...f, notes: counts.get(f.label) ?? 0, watching: this.watchers.has(f.path) })),
+      folders: this.settings.folders.map((f) => { const root = this.vaultRoot(f); return { ...f, notes: counts.get(f.label) ?? 0, watching: this.watchers.has(f.path), vault: root ? basename(root) : null }; }),
     };
   }
 }

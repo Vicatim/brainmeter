@@ -9,6 +9,12 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 - Data in the app data folder, server log in the app log folder; the server stops with the app (also on a crash, through a stdin pipe).
 - Extended `PATH` so Claude Code and Ollama are found when the app is started from Finder.
 
+### Obsidian
+- Converter understands Obsidian syntax: wiki links with headings and aliases, embeds (attachments dropped, embedded notes kept as a reference), `%%comments%%`, `==highlights==`, block ids and callouts.
+- Summaries list `aliases` and fall back to inline `#tags`.
+- Folders inside an Obsidian vault (the folder or a parent has `.obsidian/`) are detected; sources link to `obsidian://open`, the settings show the vault.
+- The desktop app hands `obsidian://` and web links to the system instead of navigating away.
+
 ### Server
 - `HOST`, `BRAIN_INDEX_IN_BACKGROUND` and `BRAIN_EXIT_WITH_STDIN` for embedding the server in other apps; `SIGTERM` closes the index cleanly.
 

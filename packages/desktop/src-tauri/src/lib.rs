@@ -12,7 +12,7 @@ use std::sync::Mutex;
 use std::thread;
 use std::time::{Duration, Instant};
 
-use tauri::{AppHandle, Manager, RunEvent, Url};
+use tauri::{AppHandle, Manager, RunEvent, Url, WebviewUrl, WebviewWindowBuilder};
 
 /// The server can index a large folder before it answers, so give it time.
 const START_TIMEOUT: Duration = Duration::from_secs(180);
@@ -151,6 +151,20 @@ fn wait_and_open(app: AppHandle, port: u16) {
     }
 }
 
+/// The app and its loading page stay in the window; everything else (obsidian:// links,
+/// web links in answers) goes to the system, which opens Obsidian or the browser.
+fn keep_in_window(url: &Url, port: u16) -> bool {
+    let local = matches!(url.host_str(), Some("127.0.0.1") | Some("localhost")) && url.port() == Some(port);
+    if local || matches!(url.scheme(), "tauri" | "about" | "data" | "blob") || url.host_str() == Some("tauri.localhost") {
+        return true;
+    }
+    if matches!(url.scheme(), "http" | "https" | "mailto" | "obsidian") {
+        let opener = if cfg!(target_os = "macos") { "open" } else if cfg!(windows) { "explorer" } else { "xdg-open" };
+        let _ = Command::new(opener).arg(url.as_str()).spawn();
+    }
+    false
+}
+
 fn stop_server(app: &AppHandle) {
     if let Some(state) = app.try_state::<Server>() {
         if let Some(mut child) = state.0.lock().unwrap().take() {
@@ -166,6 +180,12 @@ pub fn run() {
         .setup(|app| {
             let handle = app.handle().clone();
             let port = free_port()?;
+            WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
+                .title("brainmeter")
+                .inner_size(1200.0, 820.0)
+                .min_inner_size(720.0, 520.0)
+                .on_navigation(move |url| keep_in_window(url, port))
+                .build()?;
             match start_server(&handle, port) {
                 Ok(child) => {
                     app.manage(Server(Mutex::new(Some(child))));

@@ -4,7 +4,11 @@ import type { Store } from "./store";
 
 export type Mode = "raw" | "compact";
 
-export interface Source { id: string; noteId: number; path: string; title: string; heading: string; score: number }
+export interface Source {
+  id: string; noteId: number; path: string; title: string; heading: string; score: number;
+  /** obsidian://open link when the note lives in an Obsidian vault. */
+  obsidian?: string;
+}
 export interface BuiltContext { mode: Mode; text: string; tokens: number; sources: Source[] }
 
 export const SYSTEM_PROMPT = `You answer questions using the user's notes below.

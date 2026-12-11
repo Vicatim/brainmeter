@@ -5,7 +5,7 @@ import type { Store } from "./store";
 import type { Embedder } from "./embed";
 import { estimateUsage, type ChatMessage, type Providers } from "./providers";
 import { search } from "./search";
-import { buildContext, promptTokens, SYSTEM_PROMPT, type Mode } from "./context";
+import { buildContext, promptTokens, SYSTEM_PROMPT, type Mode, type Source } from "./context";
 import { SettingsError, type Library, type LibraryEvent } from "./library";
 import { isLang, languageName, type Locales } from "./locales";
 import { extract, InboxError, propose, renderNote, saveNote, folderTree } from "./inbox";
@@ -137,6 +137,8 @@ export function createApp(deps: AppDeps) {
     return n ? c.json(n) : c.json({ error: "not found" }, 404);
   });
 
+  const linked = (sources: Source[]) => sources.map((s) => { const obsidian = library.obsidianUrl(s.path); return obsidian ? { ...s, obsidian } : s; });
+
   app.get("/api/search", async (c) => {
     const q = c.req.query("q") ?? "";
     if (!q.trim()) return c.json({ error: "q missing" }, 400);
@@ -144,7 +146,7 @@ export function createApp(deps: AppDeps) {
     const raw = buildContext(r, "raw");
     const compact = buildContext(r, "compact");
     return c.json({
-      sources: compact.sources,
+      sources: linked(compact.sources),
       tokens: { raw: promptTokens(q, raw), compact: promptTokens(q, compact), fullVault: store.stats().raw_tokens },
     });
   });
@@ -176,7 +178,7 @@ export function createApp(deps: AppDeps) {
         for (const s of ctx.sources) {
           writer.write({ type: "source-document", sourceId: s.id, mediaType: "text/markdown", title: `${s.title}${s.heading ? " › " + s.heading : ""}`, filename: s.path });
         }
-        writer.write({ type: "data-sources", data: ctx.sources });
+        writer.write({ type: "data-sources", data: linked(ctx.sources) });
         const system = `${systemPromptFor(body.lang)}\n\n# Notes\n\n${ctx.text}`;
         const run = providers.stream(modelId, system, history, c.req.raw.signal);
         const id = "answer";

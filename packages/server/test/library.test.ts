@@ -174,3 +174,21 @@ describe("settings api", () => {
     library.close();
   });
 });
+
+describe("Obsidian vaults", () => {
+  test("links point into the vault, also for a subfolder of it", async () => {
+    const vault = folderWith({ "Garden Notes/Compost heap.md": "# Compost\nGreen and brown.\n" });
+    mkdirSync(join(vault, ".obsidian"));
+    const plain = folderWith({ "a.md": "# A\n" });
+    const lib = new Library(new Store(":memory:"), hashEmbedder(), null);
+    await lib.update({ folders: [join(vault, "Garden Notes"), plain] });
+    const [sub, other] = lib.settings.folders;
+    const url = lib.obsidianUrl(`${sub!.label}/Compost heap.md`)!;
+    const name = vault.split("/").pop()!;
+    expect(url).toBe(`obsidian://open?vault=${encodeURIComponent(name)}&file=${encodeURIComponent("Garden Notes/Compost heap.md")}`);
+    expect(lib.obsidianUrl(`${other!.label}/a.md`)).toBeUndefined();
+    expect(lib.status().folders.map((f) => f.vault)).toEqual([name, null]);
+    await lib.idle();
+    lib.close();
+  });
+});
